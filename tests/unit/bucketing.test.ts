@@ -18,8 +18,9 @@ describe('bucketFor', () => {
 	it('matches pinned regression vectors (algorithm must not drift from the SDK)', () => {
 		// Authoritative parity vectors: the admin and SDK both take the first 8
 		// bytes of SHA-256(`salt:id`) as a big-endian uint64, so for an identical
-		// input string they MUST produce the same bucket. See ../docs/concepts.md
-		// §Deterministic Bucketing and bunting-sdk-swift Bucketing.swift.
+		// input string they MUST produce the same bucket. See
+		// https://benjaminbriggs.github.io/Bunting-Documentation/latest/reference/config-artifact/#bucketing
+		// and bunting-sdk-swift Bucketing.swift.
 		expect(bucketFor('test-salt', 'user-123')).toBe(27);
 		expect(bucketFor('test-salt', 'user-456')).toBe(35);
 	});

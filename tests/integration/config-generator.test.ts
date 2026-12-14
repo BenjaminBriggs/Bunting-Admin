@@ -133,7 +133,8 @@ describe('generateConfigFromDb (integration)', () => {
 		expect(config.flags.live_flag.deprecated).toBeUndefined();
 		// Archived flags still ship so existing clients keep resolving them; they
 		// carry `deprecated: true` so the SDK can signal the deprecation on read.
-		// See docs/config-artifact-spec.md and the SDK's didReadDeprecatedFlag.
+		// See the `deprecated` field in https://benjaminbriggs.github.io/Bunting-Documentation/latest/reference/config-artifact/#flags
+		// and the SDK's didReadDeprecatedFlag.
 		expect(config.flags.archived_flag).toBeDefined();
 		expect(config.flags.archived_flag.deprecated).toBe(true);
 	});

@@ -4,7 +4,8 @@
  * Authentication is enforced globally in edge middleware (`src/middleware.ts`),
  * but authorization (role checks) cannot run there because Prisma is node-only.
  * These helpers resolve the request identity to a role and gate handlers.
- * See ../docs/authentication.md §Roles for the ADMIN vs DEVELOPER policy.
+ * See https://benjaminbriggs.github.io/Bunting-Documentation/latest/developers/admin/authentication/#roles
+ * for the ADMIN vs DEVELOPER policy.
  */
 
 import { NextResponse } from 'next/server';
@@ -31,7 +32,7 @@ export type Role = 'ADMIN' | 'DEVELOPER';
  *   proxy request bootstraps itself as ADMIN — see
  *   `bootstrapFirstProxyAdmin` in access-control.ts.
  *
- * See ../docs/authentication.md §Access control.
+ * See https://benjaminbriggs.github.io/Bunting-Documentation/latest/developers/admin/authentication/#access-list
  */
 export async function getRequestRole(
 	headers: Headers,
