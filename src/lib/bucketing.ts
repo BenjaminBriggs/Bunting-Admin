@@ -22,8 +22,9 @@ export function bucketFor(salt: string, localId: string): number {
 	const hash = createHash('sha256').update(input, 'utf8').digest('hex');
 
 	// Take the first 8 bytes (16 hex chars) as a big-endian unsigned 64-bit
-	// integer, matching the SDK (Bucketing.swift) and ../docs/concepts.md
-	// §Deterministic Bucketing. A 32-bit read here diverges from the SDK for
+	// integer, matching the SDK (Bucketing.swift) and
+	// https://benjaminbriggs.github.io/Bunting-Documentation/latest/reference/config-artifact/#bucketing.
+	// A 32-bit read here diverges from the SDK for
 	// ~99% of users.
 	const value = BigInt(`0x${hash.substring(0, 16)}`);
 

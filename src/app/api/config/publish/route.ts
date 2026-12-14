@@ -32,7 +32,7 @@ const s3Client = getS3Client();
 // POST /api/config/publish - Publish configuration to S3
 export async function POST(request: NextRequest) {
 	try {
-		// Publishing is an ADMIN-only action (see ../docs/authentication.md §Roles).
+		// Publishing is an ADMIN-only action (see https://benjaminbriggs.github.io/Bunting-Documentation/latest/developers/admin/authentication/#roles).
 		const authz = await requireAdmin(request.headers);
 		if (authz instanceof NextResponse) {
 			return authz;

@@ -3,8 +3,9 @@
 # before starting the server, so a fresh deploy reaches a schema-synced app.
 #
 # `sync: false` vars are NOT set automatically — Render prompts for them on first
-# deploy. In production the app refuses to boot unless auth, storage, and a
-# signing-key scheme are configured (see docs/production-deployment.md).
+# deploy. In production the boot check fails, and every request (including
+# /api/health) returns 500, until auth, storage, and a signing-key scheme are
+# configured. See https://benjaminbriggs.github.io/Bunting-Documentation/latest/developers/admin/configuration/
 services:
   - type: web
     name: bunting-admin
@@ -34,7 +35,7 @@ services:
       # --- Authentication -------------------------------------------------
       # oidc (default) needs a provider or the app won't boot. Set the OIDC_*
       # vars below, or switch AUTH_MODE to `proxy` if a trusted reverse proxy
-      # authenticates users. See docs/security.md.
+      # authenticates users. See https://benjaminbriggs.github.io/Bunting-Documentation/latest/developers/admin/authentication/
       - key: AUTH_MODE
         value: oidc
       - key: OIDC_ISSUER
@@ -56,7 +57,8 @@ services:
 
       # --- Signing-key encryption at rest ---------------------------------
       # Local AES-256-GCM scheme. For production prefer AWS KMS: drop this and
-      # set SIGNING_KEY_KMS_KEY_ID instead (see docs/security.md).
+      # set SIGNING_KEY_KMS_KEY_ID instead (see
+      # https://benjaminbriggs.github.io/Bunting-Documentation/latest/developers/admin/key-management/#protect-private-keys-at-rest).
       - key: SIGNING_KEY_SECRET
         generateValue: true
 

@@ -27,7 +27,7 @@
  *                  unrecognized (a placeholder from artifact-decoder.ts,
  *                  never matches) → 1 path
  *
- * See docs/config-fingerprint-spec.md for the full contract.
+ * See https://benjaminbriggs.github.io/Bunting-Documentation/latest/reference/config-fingerprint/ for the full contract.
  */
 
 import { UNRECOGNIZED } from '@/lib/artifact-decoder';

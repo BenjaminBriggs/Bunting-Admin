@@ -1,0 +1,41 @@
+name: Docs gate
+
+# User-facing changes need a companion pull request in Bunting-Documentation
+# (or "No docs needed"), and the docs' facts about this repository must match
+# the code. The logic lives in the docs repository so every repository shares it:
+# https://github.com/BenjaminBriggs/Bunting-Documentation/blob/main/.github/workflows/docs-gate.yml
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    uses: BenjaminBriggs/Bunting-Documentation/.github/workflows/docs-gate.yml@main
+    with:
+      component: admin
+      watched-paths: |
+        src/**
+        prisma/schema.prisma
+        prisma/migrations/**
+        conformance/**
+        deploy/**
+        Dockerfile
+        docker-entrypoint.sh
+        docker-compose.yml
+        render.yaml
+        .env.example
+        next.config.js
+        package.json
+        .github/workflows/release.yml
+        dex/**
+      ignored-paths: |
+        deploy/compose.local.yaml
+        deploy/local.env
+        **/*.md
+        **/*.test.ts
+        **/*.test.tsx
+        **/__tests__/**
