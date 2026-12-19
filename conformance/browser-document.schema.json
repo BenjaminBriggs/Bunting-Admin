@@ -1,0 +1,201 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"title": "Bunting browser document, format 1",
+	"description": "What a trusted server sends a browser instead of the config: the resolved values of the flags marked available to web, for one visitor.",
+	"type": "object",
+	"required": [
+		"format",
+		"app_identifier",
+		"environment",
+		"config_version",
+		"flags"
+	],
+	"additionalProperties": false,
+	"properties": {
+		"format": {
+			"const": 1
+		},
+		"app_identifier": {
+			"type": "string",
+			"minLength": 1
+		},
+		"environment": {
+			"enum": [
+				"development",
+				"beta",
+				"production"
+			]
+		},
+		"config_version": {
+			"type": "string",
+			"minLength": 1
+		},
+		"flags": {
+			"type": "object",
+			"propertyNames": {
+				"minLength": 1
+			},
+			"additionalProperties": {
+				"$ref": "#/$defs/flag"
+			}
+		},
+		"debug": {
+			"type": "object",
+			"required": [
+				"reasons",
+				"fingerprint"
+			],
+			"additionalProperties": false,
+			"properties": {
+				"reasons": {
+					"type": "object",
+					"additionalProperties": {
+						"type": "string"
+					}
+				},
+				"fingerprint": {
+					"type": "string",
+					"minLength": 1
+				}
+			}
+		}
+	},
+	"$defs": {
+		"flag": {
+			"type": "object",
+			"required": [
+				"type",
+				"value"
+			],
+			"additionalProperties": false,
+			"properties": {
+				"type": {
+					"enum": [
+						"bool",
+						"string",
+						"int",
+						"double",
+						"date",
+						"json"
+					]
+				},
+				"value": true,
+				"test": {
+					"type": "string",
+					"minLength": 1
+				},
+				"group": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"dependentRequired": {
+				"test": [
+					"group"
+				],
+				"group": [
+					"test"
+				]
+			},
+			"allOf": [
+				{
+					"if": {
+						"properties": {
+							"type": {
+								"const": "bool"
+							}
+						}
+					},
+					"then": {
+						"properties": {
+							"value": {
+								"type": "boolean"
+							}
+						}
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"type": {
+								"const": "string"
+							}
+						}
+					},
+					"then": {
+						"properties": {
+							"value": {
+								"type": "string"
+							}
+						}
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"type": {
+								"const": "int"
+							}
+						}
+					},
+					"then": {
+						"properties": {
+							"value": {
+								"type": "integer"
+							}
+						}
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"type": {
+								"const": "double"
+							}
+						}
+					},
+					"then": {
+						"properties": {
+							"value": {
+								"type": "number"
+							}
+						}
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"type": {
+								"const": "date"
+							}
+						}
+					},
+					"then": {
+						"properties": {
+							"value": {
+								"type": "string",
+								"pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$"
+							}
+						}
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"type": {
+								"const": "json"
+							}
+						}
+					},
+					"then": {
+						"properties": {
+							"value": {
+								"type": "string"
+							}
+						}
+					}
+				}
+			]
+		}
+	}
+}

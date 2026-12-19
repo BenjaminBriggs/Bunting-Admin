@@ -196,6 +196,13 @@ export async function generateConfigFromDb(
 		if (flag.archived) {
 			flags[flag.key].deprecated = true;
 		}
+
+		// Available to web: a server may send this flag's evaluated value to
+		// browsers. Emitted only when on; absent means off, so artifacts for apps
+		// that never opt a flag in stay byte-identical.
+		if (flag.availableToWeb) {
+			flags[flag.key].browser = true;
+		}
 	});
 
 	// Transform tests and rollouts per JSON Spec

@@ -116,6 +116,50 @@ describe('validation-schemas', () => {
 				}).success,
 			).toBe(true);
 		});
+
+		it('leaves availableToWeb unset when omitted (the route stores false)', () => {
+			const parsed = createFlagSchema.parse(valid);
+			expect(parsed.availableToWeb).toBeUndefined();
+		});
+
+		it('accepts availableToWeb as a boolean', () => {
+			expect(
+				createFlagSchema.parse({ ...valid, availableToWeb: true })
+					.availableToWeb,
+			).toBe(true);
+			expect(
+				createFlagSchema.parse({ ...valid, availableToWeb: false })
+					.availableToWeb,
+			).toBe(false);
+		});
+
+		it('rejects a non-boolean availableToWeb rather than coercing it', () => {
+			for (const availableToWeb of ['true', 'yes', 1, 0, null]) {
+				expect(
+					createFlagSchema.safeParse({ ...valid, availableToWeb }).success,
+				).toBe(false);
+			}
+		});
+	});
+
+	describe('updateFlagSchema availableToWeb', () => {
+		it('keeps availableToWeb on its own (a toggle-only update)', () => {
+			expect(updateFlagSchema.parse({ availableToWeb: true })).toEqual({
+				availableToWeb: true,
+			});
+			expect(updateFlagSchema.parse({ availableToWeb: false })).toEqual({
+				availableToWeb: false,
+			});
+		});
+
+		it('rejects a non-boolean availableToWeb', () => {
+			expect(
+				updateFlagSchema.safeParse({ availableToWeb: 'false' }).success,
+			).toBe(false);
+			expect(updateFlagSchema.safeParse({ availableToWeb: 1 }).success).toBe(
+				false,
+			);
+		});
 	});
 
 	describe('createRolloutSchema', () => {

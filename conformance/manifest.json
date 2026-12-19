@@ -1,5 +1,5 @@
 {
-	"version": "2026-10-17.2",
+	"version": "2026-12-19.1",
 	"sets": {
 		"bucketing": {
 			"file": "bucketing.json",
@@ -7,7 +7,7 @@
 		},
 		"evaluation": {
 			"file": "evaluation.json",
-			"count": 48
+			"count": 49
 		},
 		"fingerprint": {
 			"file": "fingerprint.json",
@@ -24,6 +24,20 @@
 		"decoding": {
 			"file": "decoding.json",
 			"count": 7
+		},
+		"empty_fields": {
+			"file": "empty_fields.json",
+			"count": 64
+		}
+	},
+	"server_sets": {
+		"absent_fields": {
+			"file": "absent_fields.json",
+			"count": 62
+		},
+		"browser_document": {
+			"file": "browser_document.json",
+			"count": 10
 		}
 	}
 }

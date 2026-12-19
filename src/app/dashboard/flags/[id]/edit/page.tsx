@@ -104,6 +104,7 @@ export default function EditFlagPage() {
 				variants: flag.variants,
 				description: payload.description,
 				group: payload.group || null,
+				availableToWeb: payload.availableToWeb,
 				archived: flag.archived,
 			});
 			markChangesDetected();
@@ -203,6 +204,7 @@ export default function EditFlagPage() {
 					type: flagTypeLower,
 					description: flag.description ?? '',
 					group: flag.group ?? '',
+					availableToWeb: flag.availableToWeb,
 					archived: flag.archived,
 					defaultValues: {
 						development: envDefault('development'),

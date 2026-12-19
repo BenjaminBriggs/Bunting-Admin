@@ -45,6 +45,8 @@ export interface DBFlag {
 	};
 	archived: boolean;
 	archivedAt?: string | null;
+	/** Available to web: published as `"browser": true`, so a server may send the flag's value to browsers. */
+	availableToWeb: boolean;
 	/** Set once the flag first appears in a published artifact; null = never released. */
 	firstPublishedAt?: string | null;
 	/** Advanced on every publish that includes the flag. */

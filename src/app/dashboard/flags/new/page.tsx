@@ -59,6 +59,7 @@ export default function NewFlagPage() {
 				defaultValues: payload.defaultValues,
 				description: payload.description,
 				group: payload.group,
+				availableToWeb: payload.availableToWeb,
 			});
 			markChangesDetected();
 			router.push('/dashboard/flags');
@@ -81,6 +82,8 @@ export default function NewFlagPage() {
 					type: 'bool',
 					description: '',
 					group: '',
+					// Off by default: nothing reaches a browser until a flag is opted in.
+					availableToWeb: false,
 					defaultValues: {
 						development: false,
 						beta: false,

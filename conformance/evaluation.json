@@ -1,8 +1,8 @@
 {
-	"version": "2026-10-17.2",
+	"version": "2026-12-19.1",
 	"artifact": {
 		"schema_version": 1,
-		"config_version": "2026-10-17.2",
+		"config_version": "2026-12-19.1",
 		"published_at": "2026-07-02T00:00:00.000Z",
 		"app_identifier": "conformance-app",
 		"flags": {
@@ -1424,6 +1424,25 @@
 			"environment": "production",
 			"expected_value": true,
 			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "ios",
+				"device_class": "tablet",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "iPhone16,2",
+				"language": "en",
+				"reserved_attributes": {
+					"manufacturer": "apple"
+				},
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "cond/region_not_in",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
 		},
 		{
 			"context": {

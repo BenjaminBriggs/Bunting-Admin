@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-The first stable release. It publishes the v1 config wire contract, defined by the reference decoder in `src/lib/artifact-decoder.ts`, and generates conformance bundle `2026-10-17.2`.
+The first stable release. It publishes the v1 config wire contract, defined by the reference decoder in `src/lib/artifact-decoder.ts`, and generates conformance bundle `2026-12-19.1`.
 
 ### Added
 
@@ -19,6 +19,9 @@ The first stable release. It publishes the v1 config wire contract, defined by t
 - `device_class` conditions and the reserved `manufacturer` custom attribute.
 - Config fingerprint decoding under **Settings → Decode Fingerprint**.
 - Tests and rollouts record an outcome (`COMPLETED` or `ABANDONED`).
+- An **Available to web** setting on each flag, off by default. A flag with it on carries `"browser": true` in the artifact, and a server may send its evaluated value to browsers. Mobile SDKs ignore the key.
+- The conformance bundle gains server sets, which only SDKs that evaluate on a server for browsers run: `absent_fields` (a condition on a context field the server can't see never matches, whatever the operator) and `browser_document` (the document a server sends a browser, with its JSON Schema).
+- The conformance bundle gains an `empty_fields` set, which every SDK runs: an empty string in a context value counts as missing, so a condition on it never matches, whatever the operator. The reference evaluator now treats an empty reserved `manufacturer` value that way too.
 
 ### Changed
 

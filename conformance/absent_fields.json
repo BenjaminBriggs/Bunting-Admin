@@ -1,0 +1,1910 @@
+{
+	"version": "2026-12-19.1",
+	"note": "Server set. Evaluate like evaluation.json; a context field that is missing means the server has no value for it, and a condition on it never matches, whatever the operator.",
+	"artifact": {
+		"schema_version": 1,
+		"config_version": "2026-12-19.1",
+		"published_at": "2026-07-02T00:00:00.000Z",
+		"app_identifier": "conformance-app",
+		"flags": {
+			"absent/app_version_equals": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "app_version",
+									"operator": "equals",
+									"values": [
+										"2.5.0"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/app_version_does_not_equals": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "app_version",
+									"operator": "does_not_equals",
+									"values": [
+										"9.9.9"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/app_version_greater_than": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "app_version",
+									"operator": "greater_than",
+									"values": [
+										"2.0.0"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/app_version_greater_than_or_equal": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "app_version",
+									"operator": "greater_than_or_equal",
+									"values": [
+										"2.5.0"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/app_version_less_than": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "app_version",
+									"operator": "less_than",
+									"values": [
+										"3.0.0"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/app_version_less_than_or_equal": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "app_version",
+									"operator": "less_than_or_equal",
+									"values": [
+										"2.5.0"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/app_version_between": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "app_version",
+									"operator": "between",
+									"values": [
+										"2.0.0",
+										"3.0.0"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/os_version_equals": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "os_version",
+									"operator": "equals",
+									"values": [
+										"18.0"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/os_version_does_not_equals": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "os_version",
+									"operator": "does_not_equals",
+									"values": [
+										"99.0"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/os_version_greater_than": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "os_version",
+									"operator": "greater_than",
+									"values": [
+										"17.0"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/os_version_greater_than_or_equal": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "os_version",
+									"operator": "greater_than_or_equal",
+									"values": [
+										"18.0"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/os_version_less_than": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "os_version",
+									"operator": "less_than",
+									"values": [
+										"19.0"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/os_version_less_than_or_equal": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "os_version",
+									"operator": "less_than_or_equal",
+									"values": [
+										"18.0"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/os_version_between": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "os_version",
+									"operator": "between",
+									"values": [
+										"17.0",
+										"19.0"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/build_number_equals": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "build_number",
+									"operator": "equals",
+									"values": [
+										"100"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/build_number_does_not_equals": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "build_number",
+									"operator": "does_not_equals",
+									"values": [
+										"999"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/build_number_greater_than": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "build_number",
+									"operator": "greater_than",
+									"values": [
+										"50"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/build_number_greater_than_or_equal": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "build_number",
+									"operator": "greater_than_or_equal",
+									"values": [
+										"100"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/build_number_less_than": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "build_number",
+									"operator": "less_than",
+									"values": [
+										"150"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/build_number_less_than_or_equal": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "build_number",
+									"operator": "less_than_or_equal",
+									"values": [
+										"100"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/build_number_between": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "build_number",
+									"operator": "between",
+									"values": [
+										"50",
+										"150"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/platform_in": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "platform",
+									"operator": "in",
+									"values": [
+										"web"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/platform_not_in": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "platform",
+									"operator": "not_in",
+									"values": [
+										"ios"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/language_in": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "language",
+									"operator": "in",
+									"values": [
+										"en"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/language_not_in": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "language",
+									"operator": "not_in",
+									"values": [
+										"de"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/device_model_in": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "device_model",
+									"operator": "in",
+									"values": [
+										"Pixel 9"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/device_model_not_in": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "device_model",
+									"operator": "not_in",
+									"values": [
+										"iPhone16,2"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/device_class_in": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "device_class",
+									"operator": "in",
+									"values": [
+										"desktop"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/device_class_not_in": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "device_class",
+									"operator": "not_in",
+									"values": [
+										"phone"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/region_in": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "region",
+									"operator": "in",
+									"values": [
+										"GB"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"absent/region_not_in": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "region",
+									"operator": "not_in",
+									"values": [
+										"CN"
+									]
+								}
+							]
+						}
+					]
+				}
+			}
+		},
+		"tests": {},
+		"rollouts": {}
+	},
+	"cases": [
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/app_version_equals",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/app_version_equals",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/app_version_does_not_equals",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/app_version_does_not_equals",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/app_version_greater_than",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/app_version_greater_than",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/app_version_greater_than_or_equal",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/app_version_greater_than_or_equal",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/app_version_less_than",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/app_version_less_than",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/app_version_less_than_or_equal",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/app_version_less_than_or_equal",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/app_version_between",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/app_version_between",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/os_version_equals",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/os_version_equals",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/os_version_does_not_equals",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/os_version_does_not_equals",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/os_version_greater_than",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/os_version_greater_than",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/os_version_greater_than_or_equal",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/os_version_greater_than_or_equal",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/os_version_less_than",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/os_version_less_than",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/os_version_less_than_or_equal",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/os_version_less_than_or_equal",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/os_version_between",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/os_version_between",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/build_number_equals",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/build_number_equals",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/build_number_does_not_equals",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/build_number_does_not_equals",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/build_number_greater_than",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/build_number_greater_than",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/build_number_greater_than_or_equal",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/build_number_greater_than_or_equal",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/build_number_less_than",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/build_number_less_than",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/build_number_less_than_or_equal",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/build_number_less_than_or_equal",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/build_number_between",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/build_number_between",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/platform_in",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/platform_in",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/platform_not_in",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/platform_not_in",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/language_in",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/language_in",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/language_not_in",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/language_not_in",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/device_model_in",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/device_model_in",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/device_model_not_in",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/device_model_not_in",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/device_class_in",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/device_class_in",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/device_class_not_in",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/device_class_not_in",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/region_in",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/region_in",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"region": "GB",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/region_not_in",
+			"environment": "production",
+			"expected_value": true,
+			"expected_source": "conditional variant (order 1)"
+		},
+		{
+			"context": {
+				"platform": "web",
+				"device_class": "desktop",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "Pixel 9",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"flag_key": "absent/region_not_in",
+			"environment": "production",
+			"expected_value": false,
+			"expected_source": "production default"
+		}
+	]
+}

@@ -6,11 +6,20 @@ import {
 	Button,
 	CircularProgress,
 	Stack,
+	ToggleButton,
+	ToggleButtonGroup,
 	Typography,
 } from '@mui/material';
 import type { SxProps, Theme } from '@mui/material/styles';
 import Link from 'next/link';
-import { type ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
+import {
+	type ChangeEvent,
+	useEffect,
+	useId,
+	useMemo,
+	useRef,
+	useState,
+} from 'react';
 import { FlagRow } from '@/components';
 import { fetchFlags, type Flag as FlagType } from '@/lib/api';
 import { useApp } from '@/lib/app-context';
@@ -23,6 +32,36 @@ import {
 
 // Flags with no group land in this bucket, always shown last.
 const UNGROUPED = 'Ungrouped';
+
+// Filter on the per-flag "Available to web" setting.
+type WebFilter = 'all' | 'web' | 'not_web';
+const WEB_FILTERS: Array<{ value: WebFilter; label: string }> = [
+	{ value: 'all', label: 'All' },
+	{ value: 'web', label: 'Available to web' },
+	{ value: 'not_web', label: 'Not on web' },
+];
+
+// Compact segmented control matching the search card's palette. The selected
+// segment is ink on amber, so it doesn't rely on color alone.
+const webFilterGroupSx = {
+	bgcolor: '#fff',
+	borderRadius: '11px',
+	'& .MuiToggleButtonGroup-grouped': {
+		textTransform: 'none',
+		font: "700 12px 'Nunito'",
+		color: ink.soft,
+		border: `1.5px solid ${surface.borderStrong}`,
+		px: 1.5,
+		py: 0.625,
+		'&:hover': { bgcolor: surface.hover },
+	},
+	'& .MuiToggleButtonGroup-grouped.Mui-selected, & .MuiToggleButtonGroup-grouped.Mui-selected:hover':
+		{
+			color: ink.primary,
+			bgcolor: '#FBEDC6',
+			borderColor: ink.primary,
+		},
+} as const;
 
 function Ms({ name, sx }: { name: string; sx?: SxProps<Theme> }) {
 	return (
@@ -133,6 +172,8 @@ export default function FlagsPage() {
 	const [error, setError] = useState<string | null>(null);
 	const [searchTerm, setSearchTerm] = useState('');
 	const searchInputRef = useRef<HTMLInputElement>(null);
+	const [webFilter, setWebFilter] = useState<WebFilter>('all');
+	const webFilterLabelId = useId();
 	const [archivedOpen, setArchivedOpen] = useState(false);
 
 	// "/" focuses the search box (ignored while already typing in a field).
@@ -184,11 +225,16 @@ export default function FlagsPage() {
 		);
 	};
 
+	const matchesWebFilter = (flag: FlagType) =>
+		webFilter === 'all' ||
+		(webFilter === 'web' ? flag.availableToWeb : !flag.availableToWeb);
+	const filtering = searchTerm !== '' || webFilter !== 'all';
+
 	const activeFlags = flags.filter(
-		(flag) => matchesSearch(flag) && !flag.archived,
+		(flag) => matchesSearch(flag) && matchesWebFilter(flag) && !flag.archived,
 	);
 	const archivedFlags = flags.filter(
-		(flag) => matchesSearch(flag) && flag.archived,
+		(flag) => matchesSearch(flag) && matchesWebFilter(flag) && flag.archived,
 	);
 
 	// Bucket active flags by their admin-only `group` label. Named groups sort
@@ -286,6 +332,47 @@ export default function FlagsPage() {
 				</Box>
 			</Box>
 
+			{/* Filter: Available to web (hidden until the app has flags) */}
+			{flags.length > 0 && (
+				<Box
+					sx={{
+						display: 'flex',
+						alignItems: 'center',
+						justifyContent: 'flex-end',
+						flexWrap: 'wrap',
+						gap: 1.25,
+						mt: 1.5,
+					}}
+				>
+					<Typography
+						id={webFilterLabelId}
+						sx={{ font: "700 12px 'Nunito'", color: ink.soft }}
+					>
+						Web
+					</Typography>
+					<ToggleButtonGroup
+						exclusive
+						size="small"
+						value={webFilter}
+						onChange={(_e, value: WebFilter | null) => {
+							// Clicking the selected segment again sends null; keep it.
+							if (value) {
+								setWebFilter(value);
+							}
+						}}
+						aria-labelledby={webFilterLabelId}
+						data-testid="flag-web-filter"
+						sx={webFilterGroupSx}
+					>
+						{WEB_FILTERS.map((f) => (
+							<ToggleButton key={f.value} value={f.value}>
+								{f.label}
+							</ToggleButton>
+						))}
+					</ToggleButtonGroup>
+				</Box>
+			)}
+
 			{/* Empty state */}
 			{activeFlags.length === 0 && archivedFlags.length === 0 ? (
 				<Box
@@ -317,16 +404,16 @@ export default function FlagsPage() {
 						/>
 					</Box>
 					<Typography sx={{ font: "700 16px 'Baloo 2'", mb: 0.5 }}>
-						{searchTerm ? 'No flags match your search' : 'No flags yet'}
+						{filtering ? 'No flags match your search' : 'No flags yet'}
 					</Typography>
 					<Typography
 						sx={{ font: "600 12px 'Nunito'", color: '#8B8472', mb: 3 }}
 					>
-						{searchTerm
-							? 'Try adjusting your search terms'
+						{filtering
+							? 'Try adjusting your search terms or the Web filter'
 							: 'Create your first flag to start gating features.'}
 					</Typography>
-					{!searchTerm && selectedApp && (
+					{!filtering && selectedApp && (
 						<Button
 							component={Link}
 							href="/dashboard/flags/new"

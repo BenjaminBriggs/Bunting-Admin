@@ -270,6 +270,9 @@ export function evaluateCondition(
 
 /**
  * Evaluate version-based conditions (app_version, os_version)
+ *
+ * A missing or empty value never matches, whatever the operator: an empty
+ * string is not a version, and must not compare as 0.
  */
 function evaluateVersionCondition(
 	userValue: string | undefined,
@@ -313,6 +316,9 @@ function evaluateVersionCondition(
 
 /**
  * Evaluate list-based conditions (platform, device_model, etc.)
+ *
+ * A missing or empty value never matches, so `not_in` doesn't match a context
+ * that has no value.
  */
 function evaluateListCondition(
 	userValue: string | undefined,
@@ -338,7 +344,8 @@ function evaluateListCondition(
  * `values.slice(1)` are the accepted values. SDK-populated reserved
  * attributes (`context.userAttributes.reserved_attributes`, e.g.
  * `{ manufacturer: 'apple' }`) are checked first — mirrors
- * ConditionEvaluator.swift's `.customAttribute` case. The admin reference
+ * ConditionEvaluator.swift's `.customAttribute` case; an empty reserved value
+ * counts as missing. The admin reference
  * evaluator has no app-supplied resolver to fall back to (that's SDK-side
  * only), so a non-reserved attribute name never matches.
  */
@@ -356,7 +363,9 @@ function evaluateCustomCondition(
 		reserved &&
 		Object.prototype.hasOwnProperty.call(reserved, attributeName)
 	) {
-		return accepted.includes(reserved[attributeName]);
+		// An empty value is a missing one: it never matches.
+		const value = reserved[attributeName];
+		return value !== '' && accepted.includes(value);
 	}
 
 	logger.warn(

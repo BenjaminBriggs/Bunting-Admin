@@ -24,12 +24,18 @@ import {
 	isLossless,
 } from '@/lib/artifact-decoder';
 import { buildBootstrapDocument } from '@/lib/bootstrap';
+import {
+	BROWSER_DOCUMENT_SCHEMA,
+	buildBrowserDocument,
+	describeResolution,
+	fingerprintSelections,
+	readBrowserDocument,
+} from '@/lib/browser-document';
 import { assignVariant, bucketFor } from '@/lib/bucketing';
 import { signDetached } from '@/lib/detached-signature';
 import {
 	decodeFingerprint,
 	encodeFingerprint,
-	enumeratePaths,
 	type FingerprintEnv,
 } from '@/lib/fingerprint';
 import { evaluateFlag, type EvaluationContext } from '@/lib/flag-evaluation';
@@ -47,7 +53,7 @@ import type {
 	Test,
 } from '@/types';
 
-const BUNDLE_VERSION = '2026-10-17.2';
+const BUNDLE_VERSION = '2026-12-19.1';
 const CONFORMANCE_DIR = join(process.cwd(), 'conformance');
 const KEYS_DIR = join(CONFORMANCE_DIR, 'keys');
 
@@ -348,13 +354,22 @@ const baseContext: WireContext = {
 };
 
 const { device_class: _omitDeviceClass, ...noDeviceClassContext } = baseContext;
+const { region: _omitRegion, ...noRegionContext } = baseContext;
+void _omitRegion;
 const { reserved_attributes: _omitReserved, ...noReservedContext } =
 	baseContext;
 void _omitDeviceClass;
 void _omitReserved;
 
+// A context as a server sees it: only `local_id` is certain. Mobile contexts
+// (WireContext) always carry the device fields; a server evaluating for a
+// browser usually can't see os_version, device_model or device_class.
+type ServerContext = Partial<Omit<WireContext, 'local_id'>> & {
+	local_id: string;
+};
+
 function toEvalContext(
-	ctx: WireContext,
+	ctx: ServerContext,
 	environment: Environment,
 ): EvaluationContext {
 	const { local_id, ...userAttributes } = ctx;
@@ -505,6 +520,13 @@ const evaluationCaseInputs: EvaluationCaseInput[] = [
 		context: baseContext,
 		environment: 'production',
 	},
+	// An absent field never matches, whatever the operator: `not_in` with no
+	// region resolves to the default, not the variant.
+	{
+		flag_key: 'cond/region_not_in',
+		context: noRegionContext,
+		environment: 'production',
+	},
 	{
 		flag_key: 'cond/manufacturer_custom',
 		context: baseContext,
@@ -634,31 +656,7 @@ function describeSource(
 	context: EvaluationContext,
 	source: Pick<ConfigArtifact, 'tests'> = artifact,
 ): string {
-	if (result.reason === 'default') {
-		return `${environment} default`;
-	}
-	const variant = result.variant;
-	if (!variant) {
-		throw new Error(
-			`evaluateFlag returned reason "${result.reason}" with no variant`,
-		);
-	}
-	if (result.reason === 'conditional') {
-		return `conditional variant (order ${variant.order})`;
-	}
-	if (result.reason === 'test') {
-		const test = variant.test ? source.tests[variant.test] : undefined;
-		if (!test) {
-			throw new Error(`test "${String(variant.test)}" missing from fixture`);
-		}
-		const groupName = assignVariant(
-			test.salt,
-			context.localId,
-			test.groups ?? [],
-		);
-		return `test "${variant.test}" group "${groupName}"`;
-	}
-	return `rollout "${variant.rollout}"`;
+	return describeResolution(result, environment, context, source);
 }
 
 const evaluationCases = evaluationCaseInputs.map((input) => {
@@ -695,21 +693,11 @@ function selectionsFor(
 	environment: FingerprintEnv,
 	source: ConfigArtifact = artifact,
 ): Record<string, number> {
-	const evalContext = toEvalContext(context, environment);
-	const selections: Record<string, number> = {};
-	for (const [key, flag] of Object.entries(source.flags)) {
-		const result = evaluateFlag(flag, environment, evalContext, source);
-		const label = describeSource(result, environment, evalContext, source);
-		const paths = enumeratePaths(source, flag, environment);
-		const idx = paths.findIndex((p) => p.reason === label);
-		if (idx < 0) {
-			throw new Error(
-				`selection index not found for flag "${key}" (source "${label}")`,
-			);
-		}
-		selections[key] = idx;
-	}
-	return selections;
+	return fingerprintSelections(
+		source,
+		environment,
+		toEvalContext(context, environment),
+	);
 }
 
 const fingerprintCases = fingerprintContextInputs.map(
@@ -1300,6 +1288,453 @@ function buildBucketingCases() {
 }
 
 // ---------------------------------------------------------------------------
+// absent_fields.json (server set)
+// ---------------------------------------------------------------------------
+
+// An absent context field never matches a condition, whatever the operator,
+// so `does_not_equals` and `not_in` don't quietly match every browser. Mobile
+// SDKs always have the fields their context requires, which is why this is a
+// server set; evaluation.json pins the fields that are optional on mobile.
+// Every flag has one variant whose condition the full context matches, so
+// each flag gets a control case (field present: the variant) and an absent case
+// (field absent: the default).
+
+const fullServerContext: ServerContext = {
+	platform: 'web',
+	device_class: 'desktop',
+	os_version: '18.0',
+	app_version: '2.5.0',
+	build_number: '100',
+	device_model: 'Pixel 9',
+	region: 'GB',
+	language: 'en',
+	local_id: BASE_LOCAL_ID,
+};
+
+// Operands each version operator matches against the full context's value.
+const VERSION_OPERANDS: Record<
+	'app_version' | 'os_version' | 'build_number',
+	{ lower: string; higher: string; other: string }
+> = {
+	app_version: { lower: '2.0.0', higher: '3.0.0', other: '9.9.9' },
+	os_version: { lower: '17.0', higher: '19.0', other: '99.0' },
+	build_number: { lower: '50', higher: '150', other: '999' },
+};
+
+// A value each list field's `not_in` excludes, so `not_in` matches when the
+// field is present.
+const LIST_OTHER: Record<
+	'platform' | 'language' | 'device_model' | 'device_class' | 'region',
+	string
+> = {
+	platform: 'ios',
+	language: 'de',
+	device_model: 'iPhone16,2',
+	device_class: 'phone',
+	region: 'CN',
+};
+
+function absentFieldConditions(): Array<{
+	field: keyof typeof VERSION_OPERANDS | keyof typeof LIST_OTHER;
+	condition: Condition;
+}> {
+	const out: Array<{
+		field: keyof typeof VERSION_OPERANDS | keyof typeof LIST_OTHER;
+		condition: Condition;
+	}> = [];
+	for (const field of Object.keys(VERSION_OPERANDS) as Array<
+		keyof typeof VERSION_OPERANDS
+	>) {
+		const present = fullServerContext[field] as string;
+		const { lower, higher, other } = VERSION_OPERANDS[field];
+		const operands: Array<[ConditionOperator, string[]]> = [
+			['equals', [present]],
+			['does_not_equals', [other]],
+			['greater_than', [lower]],
+			['greater_than_or_equal', [present]],
+			['less_than', [higher]],
+			['less_than_or_equal', [present]],
+			['between', [lower, higher]],
+		];
+		for (const [operator, values] of operands) {
+			out.push({ field, condition: cond(field, operator, values) });
+		}
+	}
+	for (const field of Object.keys(LIST_OTHER) as Array<
+		keyof typeof LIST_OTHER
+	>) {
+		const present = fullServerContext[field] as string;
+		out.push({ field, condition: cond(field, 'in', [present]) });
+		out.push({ field, condition: cond(field, 'not_in', [LIST_OTHER[field]]) });
+	}
+	return out;
+}
+
+const absentFieldInputs = absentFieldConditions().map(
+	({ field, condition }) => ({
+		field,
+		key: `absent/${field}_${condition.operator}`,
+		flag: makeFlag('bool', false, [conditional(1, true, [condition])]),
+	}),
+);
+
+const absentFieldsArtifact: ConfigArtifact = {
+	schema_version: 1,
+	config_version: BUNDLE_VERSION,
+	published_at: '2026-07-02T00:00:00.000Z',
+	app_identifier: 'conformance-app',
+	flags: Object.fromEntries(absentFieldInputs.map((i) => [i.key, i.flag])),
+	tests: {},
+	rollouts: {},
+};
+
+function buildAbsentFieldCases() {
+	return absentFieldInputs.flatMap(({ field, key, flag }) => {
+		const { [field]: _omitted, ...withoutField } = fullServerContext;
+		void _omitted;
+		return (
+			[
+				['present', fullServerContext],
+				['absent', withoutField as ServerContext],
+			] as const
+		).map(([kind, context]) => {
+			const evalContext = toEvalContext(context, 'production');
+			const result = evaluateFlag(
+				flag,
+				'production',
+				evalContext,
+				absentFieldsArtifact,
+			);
+			// Guard the fixture, not the answer: a control case that doesn't
+			// reach the variant would make its absent case prove nothing.
+			const wanted = kind === 'present' ? 'conditional' : 'default';
+			if (result.reason !== wanted) {
+				throw new Error(
+					`absent_fields fixture: ${key} with ${field} ${kind} resolved to ${result.reason}, not ${wanted}`,
+				);
+			}
+			return {
+				context,
+				flag_key: key,
+				environment: 'production',
+				expected_value: result.value,
+				expected_source: describeResolution(
+					result,
+					'production',
+					evalContext,
+					absentFieldsArtifact,
+				),
+			};
+		});
+	});
+}
+
+// ---------------------------------------------------------------------------
+// empty_fields.json
+// ---------------------------------------------------------------------------
+
+// An empty context value counts as missing: a condition on it never matches,
+// whatever the operator. Every SDK can hold an empty string in any field, so
+// unlike absent_fields this set is for every SDK. It reuses the absent_fields
+// conditions plus the reserved manufacturer attribute, and pairs each control
+// case (value present: the variant) with an empty case (value "": the
+// default). `in` conditions also accept "", so an SDK that compared the empty
+// string as a value would match it and fail the case.
+
+const emptyFieldsContext: WireContext = {
+	...(fullServerContext as WireContext),
+	reserved_attributes: { manufacturer: 'google' },
+};
+
+type EmptyField =
+	| keyof typeof VERSION_OPERANDS
+	| keyof typeof LIST_OTHER
+	| 'manufacturer';
+
+const emptyFieldInputs = [
+	...absentFieldConditions().map(({ field, condition }) => ({
+		field,
+		key: `empty/${field}_${condition.operator}`,
+		condition:
+			condition.operator === 'in'
+				? { ...condition, values: [...condition.values, ''] }
+				: condition,
+	})),
+	{
+		field: 'manufacturer' as const,
+		key: 'empty/manufacturer_custom',
+		condition: cond('custom_attribute', 'custom', [
+			'manufacturer',
+			'google',
+			'',
+		]),
+	},
+].map((input) => ({
+	...input,
+	flag: makeFlag('bool', false, [conditional(1, true, [input.condition])]),
+}));
+
+const emptyFieldsArtifact: ConfigArtifact = {
+	schema_version: 1,
+	config_version: BUNDLE_VERSION,
+	published_at: '2026-07-02T00:00:00.000Z',
+	app_identifier: 'conformance-app',
+	flags: Object.fromEntries(emptyFieldInputs.map((i) => [i.key, i.flag])),
+	tests: {},
+	rollouts: {},
+};
+
+function withEmptyField(field: EmptyField): WireContext {
+	return field === 'manufacturer'
+		? { ...emptyFieldsContext, reserved_attributes: { manufacturer: '' } }
+		: { ...emptyFieldsContext, [field]: '' };
+}
+
+function buildEmptyFieldCases() {
+	return emptyFieldInputs.flatMap(({ field, key, flag }) =>
+		(
+			[
+				['present', emptyFieldsContext],
+				['empty', withEmptyField(field)],
+			] as const
+		).map(([kind, context]) => {
+			const evalContext = toEvalContext(context, 'production');
+			const result = evaluateFlag(
+				flag,
+				'production',
+				evalContext,
+				emptyFieldsArtifact,
+			);
+			// Guard the fixture, not the answer: a control case that doesn't
+			// reach the variant would make its empty case prove nothing.
+			const wanted = kind === 'present' ? 'conditional' : 'default';
+			if (result.reason !== wanted) {
+				throw new Error(
+					`empty_fields fixture: ${key} with ${field} ${kind} resolved to ${result.reason}, not ${wanted}`,
+				);
+			}
+			return {
+				context,
+				flag_key: key,
+				environment: 'production',
+				expected_value: result.value,
+				expected_source: describeResolution(
+					result,
+					'production',
+					evalContext,
+					emptyFieldsArtifact,
+				),
+			};
+		}),
+	);
+}
+
+// ---------------------------------------------------------------------------
+// browser_document.json (server set)
+// ---------------------------------------------------------------------------
+
+// The main fixture with some flags marked available to web. Covers every value
+// type, conditions on fields a server can and can't see, both tests (in a
+// group and in the remainder), and both rollouts.
+const BROWSER_FLAG_KEYS = [
+	'cond/device_class_not_in',
+	'cond/os_version_greater_than',
+	'cond/platform_web_only',
+	'cond/region_in',
+	'rollout/enrolled',
+	'rollout/excluded',
+	'targeting/env_specific',
+	'test/checkout_experiment',
+	'test/remainder_experiment',
+	'types/bracket_string',
+	'types/fractional_date',
+	'types/json_flag',
+	'types/whole_double',
+	'types/whole_int',
+];
+
+const browserArtifact: ConfigArtifact = {
+	...artifact,
+	flags: Object.fromEntries(
+		Object.entries(flags).map(([key, flag]) => [
+			key,
+			BROWSER_FLAG_KEYS.includes(key) ? { ...flag, browser: true } : flag,
+		]),
+	),
+};
+
+const webVisitor: ServerContext = {
+	platform: 'web',
+	app_version: '2.5.0',
+	build_number: '100',
+	region: 'US',
+	language: 'en',
+	local_id: BASE_LOCAL_ID,
+};
+
+function webVisitorIn(test: Test, group: string | null): ServerContext {
+	return { ...webVisitor, local_id: localIdInGroup(test, group) };
+}
+
+const { region: _omitWebRegion, ...webVisitorNoRegion } = webVisitor;
+void _omitWebRegion;
+
+const browserDocumentInputs: Array<{
+	name: string;
+	context: ServerContext;
+	environment: Environment;
+	debug: boolean;
+}> = [
+	{
+		name: 'web visitor',
+		context: webVisitor,
+		environment: 'production',
+		debug: false,
+	},
+	{
+		name: 'web visitor with no region',
+		context: webVisitorNoRegion,
+		environment: 'production',
+		debug: false,
+	},
+	{
+		name: 'web visitor on a desktop',
+		context: { ...webVisitor, device_class: 'desktop' },
+		environment: 'production',
+		debug: false,
+	},
+	{
+		name: 'checkout_experiment control',
+		context: webVisitorIn(tests.checkout_experiment, 'control'),
+		environment: 'production',
+		debug: false,
+	},
+	{
+		name: 'checkout_experiment treatment',
+		context: webVisitorIn(tests.checkout_experiment, 'treatment'),
+		environment: 'production',
+		debug: false,
+	},
+	{
+		name: 'remainder_experiment remainder',
+		context: webVisitorIn(tests.remainder_experiment, null),
+		environment: 'production',
+		debug: false,
+	},
+	{
+		name: 'full device context',
+		context: baseContext,
+		environment: 'production',
+		debug: false,
+	},
+	{
+		name: 'development environment',
+		context: webVisitor,
+		environment: 'development',
+		debug: false,
+	},
+	{
+		name: 'beta environment with debug',
+		context: webVisitor,
+		environment: 'beta',
+		debug: true,
+	},
+	{
+		name: 'checkout_experiment treatment with debug',
+		context: webVisitorIn(tests.checkout_experiment, 'treatment'),
+		environment: 'production',
+		debug: true,
+	},
+];
+
+function buildBrowserDocumentCases(decoded: ConfigArtifact) {
+	return browserDocumentInputs.map(({ name, context, environment, debug }) => ({
+		name,
+		context,
+		environment,
+		debug,
+		expected: buildBrowserDocument(
+			decoded,
+			environment,
+			toEvalContext(context, environment),
+			{ debug },
+		),
+	}));
+}
+
+// Documents a consumer (a browser client) must accept or reject, and which of
+// their flags it can read. The expected readings come from the reference
+// consumer, readBrowserDocument.
+function buildBrowserConsumerCases(valid: unknown) {
+	const base = valid as Record<string, unknown>;
+	const inputs: Array<{ name: string; document: unknown }> = [
+		{ name: 'a produced document', document: valid },
+		{
+			name: 'unknown keys at any level are ignored',
+			document: {
+				...base,
+				future_field: { anything: true },
+				flags: {
+					'web/flag': { type: 'bool', value: true, future_field: 1 },
+				},
+			},
+		},
+		{
+			name: 'a debug block changes nothing',
+			document: {
+				...base,
+				debug: { reasons: {}, fingerprint: 'not-checked' },
+			},
+		},
+		{ name: 'format 2 is rejected', document: { ...base, format: 2 } },
+		{
+			name: 'format "1" as a string is rejected',
+			document: { ...base, format: '1' },
+		},
+		{
+			name: 'a missing format is rejected',
+			document: { flags: base.flags },
+		},
+		{ name: 'flags as an array is rejected', document: { ...base, flags: [] } },
+		{ name: 'an array is rejected', document: [base] },
+		{
+			name: 'unreadable flags fall back, the rest still read',
+			document: {
+				...base,
+				flags: {
+					'ok/bool': { type: 'bool', value: false },
+					'ok/int': { type: 'int', value: 2 },
+					'ok/double': { type: 'double', value: 2.5 },
+					'ok/date': { type: 'date', value: '2026-07-02T00:00:00.123Z' },
+					'ok/json': { type: 'json', value: '{"a":1}' },
+					'ok/string': { type: 'string', value: '' },
+					'bad/unknown_type': { type: 'color', value: '#fff' },
+					'bad/bool_as_string': { type: 'bool', value: 'true' },
+					'bad/fractional_int': { type: 'int', value: 1.5 },
+					'bad/double_as_string': { type: 'double', value: '2.5' },
+					'bad/impossible_date': {
+						type: 'date',
+						value: '2026-02-30T00:00:00Z',
+					},
+					'bad/offset_date': {
+						type: 'date',
+						value: '2026-07-02T00:00:00+01:00',
+					},
+					'bad/json_as_object': { type: 'json', value: { a: 1 } },
+					'bad/no_value': { type: 'string' },
+					'bad/not_an_object': 'string',
+				},
+			},
+		},
+	];
+	return inputs.map(({ name, document }) => ({
+		name,
+		document,
+		expected: readBrowserDocument(document),
+	}));
+}
+
+// ---------------------------------------------------------------------------
 // Assemble + write
 // ---------------------------------------------------------------------------
 
@@ -1356,6 +1791,55 @@ async function main() {
 		cases: decodingCases,
 	});
 
+	if (!isLossless(decodeArtifact(JSON.stringify(absentFieldsArtifact)))) {
+		throw new Error('absent_fields fixture is not lossless');
+	}
+	const absentFieldCases = buildAbsentFieldCases();
+	writeJSON('absent_fields.json', {
+		version: BUNDLE_VERSION,
+		note: 'Server set. Evaluate like evaluation.json; a context field that is missing means the server has no value for it, and a condition on it never matches, whatever the operator.',
+		artifact: absentFieldsArtifact,
+		cases: absentFieldCases,
+	});
+
+	if (!isLossless(decodeArtifact(JSON.stringify(emptyFieldsArtifact)))) {
+		throw new Error('empty_fields fixture is not lossless');
+	}
+	const emptyFieldCases = buildEmptyFieldCases();
+	writeJSON('empty_fields.json', {
+		version: BUNDLE_VERSION,
+		note: 'Evaluate like evaluation.json. An empty string in a context field, or as the reserved manufacturer value, counts as missing: a condition on it never matches, whatever the operator.',
+		artifact: emptyFieldsArtifact,
+		cases: emptyFieldCases,
+	});
+
+	// Producers build documents from the artifact as they decode it, so the
+	// vectors do too.
+	const browserDecode = decodeArtifact(JSON.stringify(browserArtifact));
+	if (!browserDecode.artifact || !isLossless(browserDecode)) {
+		throw new Error('browser_document fixture is not lossless');
+	}
+	const browserFlagCount = Object.values(browserDecode.artifact.flags).filter(
+		(flag) => flag.browser === true,
+	).length;
+	if (browserFlagCount !== BROWSER_FLAG_KEYS.length) {
+		throw new Error(
+			`decoder kept ${browserFlagCount} of ${BROWSER_FLAG_KEYS.length} browser keys`,
+		);
+	}
+	const browserDocumentCases = buildBrowserDocumentCases(
+		browserDecode.artifact,
+	);
+	writeJSON('browser-document.schema.json', BROWSER_DOCUMENT_SCHEMA);
+	writeJSON('browser_document.json', {
+		version: BUNDLE_VERSION,
+		note: 'Server set. Decode artifact, then build the document for each case: only flags with "browser": true, in key order, with test and group when a test decided the value, and debug only when debug is true. Compare as JSON values. Every expected document is valid under the schema. consumer_cases pin what a browser client accepts and can read.',
+		schema: 'browser-document.schema.json',
+		artifact: browserArtifact,
+		cases: browserDocumentCases,
+		consumer_cases: buildBrowserConsumerCases(browserDocumentCases[0].expected),
+	});
+
 	writeJSON('manifest.json', {
 		version: BUNDLE_VERSION,
 		sets: {
@@ -1365,6 +1849,22 @@ async function main() {
 			signature: { file: 'signature.json', count: signatureCases.length },
 			bootstrap: { file: 'bootstrap.json', count: bootstrapCases.length },
 			decoding: { file: 'decoding.json', count: decodingCases.length },
+			empty_fields: {
+				file: 'empty_fields.json',
+				count: emptyFieldCases.length,
+			},
+		},
+		// Only SDKs that evaluate on a server for browsers run these. Mobile
+		// runners read `sets` and ignore this key.
+		server_sets: {
+			absent_fields: {
+				file: 'absent_fields.json',
+				count: absentFieldCases.length,
+			},
+			browser_document: {
+				file: 'browser_document.json',
+				count: browserDocumentCases.length,
+			},
 		},
 	});
 }
