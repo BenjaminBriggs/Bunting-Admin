@@ -40,8 +40,16 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
 	try {
 		const actor = await actorFromHeaders(request.headers);
-		const { key, displayName, type, description, group, defaultValues, appId } =
-			createFlagSchema.parse(await request.json());
+		const {
+			key,
+			displayName,
+			type,
+			description,
+			group,
+			availableToWeb,
+			defaultValues,
+			appId,
+		} = createFlagSchema.parse(await request.json());
 
 		// Check if flag key already exists for this app
 		const existingFlag = await prisma.flag.findUnique({
@@ -87,6 +95,8 @@ export async function POST(request: NextRequest) {
 				type: typeMap[type],
 				description,
 				group: group ?? null,
+				// Off unless the request opts the flag in.
+				availableToWeb: availableToWeb ?? false,
 				defaultValues,
 				variants,
 			},
@@ -103,7 +113,12 @@ export async function POST(request: NextRequest) {
 			entityType: 'flag',
 			entityId: flag.id,
 			appId: flag.appId,
-			summary: `Created flag ${flag.key}`,
+			summary: flag.availableToWeb
+				? `Created flag ${flag.key}, available to web`
+				: `Created flag ${flag.key}`,
+			...(flag.availableToWeb
+				? { changes: { after: { availableToWeb: true } } }
+				: {}),
 		});
 
 		return NextResponse.json(flag, { status: 201 });

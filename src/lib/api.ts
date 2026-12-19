@@ -293,6 +293,7 @@ export async function createFlag(data: {
 	rules?: unknown[];
 	description?: string;
 	group?: string | null;
+	availableToWeb?: boolean;
 }): Promise<Flag> {
 	const response = await fetch('/api/flags', {
 		method: 'POST',

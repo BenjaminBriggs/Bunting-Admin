@@ -7,10 +7,10 @@
 // submit / archive / delete callbacks (which keep the existing API + validation logic).
 
 import type { SxProps, Theme } from '@mui/material';
-import { Alert, Box, Button, Stack, Typography } from '@mui/material';
+import { Alert, Box, Button, Stack, Switch, Typography } from '@mui/material';
 import Link from 'next/link';
 import type { ChangeEvent, ReactNode } from 'react';
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import type { FlagType } from '@/components/features/flags/flag-value-input';
 import FlagValueInput, {
 	getDefaultValueForType,
@@ -36,6 +36,8 @@ export interface FlagFormValues {
 	type: string;
 	description: string;
 	group: string;
+	/** Available to web (published as `"browser": true`); off for a new flag. */
+	availableToWeb: boolean;
 	archived?: boolean;
 	defaultValues: Record<EnvKey, FlagValue>;
 }
@@ -46,6 +48,7 @@ export interface FlagFormSubmit {
 	type: string;
 	description: string;
 	group: string;
+	availableToWeb: boolean;
 	defaultValues: Record<EnvKey, FlagValue>;
 }
 
@@ -165,6 +168,9 @@ export default function FlagForm({
 	const [type, setType] = useState(initial.type);
 	const [description, setDescription] = useState(initial.description);
 	const [group, setGroup] = useState(initial.group);
+	const [availableToWeb, setAvailableToWeb] = useState(initial.availableToWeb);
+	const webSwitchId = useId();
+	const webHelpId = useId();
 	const [defaultValues, setDefaultValues] = useState<Record<EnvKey, FlagValue>>(
 		initial.defaultValues,
 	);
@@ -236,6 +242,13 @@ export default function FlagForm({
 				to: group || '∅',
 			});
 		}
+		if (availableToWeb !== initial.availableToWeb) {
+			out.push({
+				field: 'AVAILABLE TO WEB',
+				from: initial.availableToWeb ? 'on' : 'off',
+				to: availableToWeb ? 'on' : 'off',
+			});
+		}
 		return out;
 	}, [
 		isEdit,
@@ -246,6 +259,7 @@ export default function FlagForm({
 		defaultValues,
 		description,
 		group,
+		availableToWeb,
 		initial,
 	]);
 
@@ -264,12 +278,14 @@ export default function FlagForm({
 			{
 				key: keyText || 'new_flag',
 				type,
+				// The artifact marker is only present when the flag is on.
+				...(availableToWeb ? { browser: true } : {}),
 				defaults: processed,
 			},
 			null,
 			2,
 		);
-	}, [keyText, type, defaultValues]);
+	}, [keyText, type, availableToWeb, defaultValues]);
 
 	const handleSubmit = () => {
 		if (!canSubmit) {
@@ -292,6 +308,7 @@ export default function FlagForm({
 			type,
 			description,
 			group: group.trim(),
+			availableToWeb,
 			defaultValues: processed,
 		});
 	};
@@ -748,6 +765,74 @@ export default function FlagForm({
 								Conditional variants are added per-environment from the flag
 								row.
 							</Typography>
+						</Box>
+
+						{/* available to web: what a customer's server may send to browsers */}
+						<Box sx={{ mt: 3, mb: 1.125 }}>
+							<Label>Web</Label>
+						</Box>
+						<Box
+							sx={{
+								display: 'flex',
+								alignItems: 'center',
+								gap: 1.5,
+								border: `1.5px solid ${availableToWeb ? ink.primary : surface.borderStrong}`,
+								borderRadius: '12px',
+								p: '12px 14px',
+								bgcolor: availableToWeb ? '#FBEDC6' : '#fff',
+								transition: 'all .12s ease',
+							}}
+						>
+							<Box
+								component="span"
+								className="ms"
+								aria-hidden
+								sx={{
+									fontSize: 20,
+									color: availableToWeb ? ink.primary : ink.soft,
+									flexShrink: 0,
+								}}
+							>
+								public
+							</Box>
+							<Box sx={{ flex: 1, minWidth: 0 }}>
+								<Typography
+									component="label"
+									htmlFor={webSwitchId}
+									sx={{
+										display: 'block',
+										fontWeight: 700,
+										fontSize: 13,
+										color: ink.primary,
+										cursor: 'pointer',
+									}}
+								>
+									Available to web
+								</Typography>
+								<Typography
+									id={webHelpId}
+									sx={{
+										fontWeight: 600,
+										fontSize: 12,
+										color: ink.soft,
+										lineHeight: 1.5,
+										mt: 0.25,
+									}}
+								>
+									Lets your server send this flag&rsquo;s value to browsers.
+									When off, browsers never receive it.
+								</Typography>
+							</Box>
+							<Switch
+								id={webSwitchId}
+								checked={availableToWeb}
+								onChange={(e: ChangeEvent<HTMLInputElement>) =>
+									setAvailableToWeb(e.target.checked)
+								}
+								data-testid="flag-available-to-web"
+								slotProps={{ input: { 'aria-describedby': webHelpId } }}
+								sx={{ flexShrink: 0 }}
+							/>
 						</Box>
 
 						{/* description */}

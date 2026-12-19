@@ -57,6 +57,19 @@ function Ms({ name, sx }: { name: string; sx?: SxProps<Theme> }) {
 	);
 }
 
+// Text for screen readers only (the visible chip text is abbreviated).
+const visuallyHiddenSx = {
+	position: 'absolute',
+	width: '1px',
+	height: '1px',
+	p: 0,
+	m: '-1px',
+	overflow: 'hidden',
+	clip: 'rect(0 0 0 0)',
+	whiteSpace: 'nowrap',
+	border: 0,
+} as const;
+
 const ENV_SUMMARY: Array<{ env: Environment; short: string }> = [
 	{ env: 'production', short: 'PROD' },
 	{ env: 'beta', short: 'BETA' },
@@ -557,6 +570,39 @@ export default function FlagRow({ flag, archived = false }: FlagRowProps) {
 						>
 							{String(flagData.type).toUpperCase()}
 						</Box>
+						{flagData.availableToWeb && (
+							<Box
+								component="span"
+								data-testid="flag-web-indicator"
+								sx={{
+									display: 'inline-flex',
+									alignItems: 'center',
+									gap: 0.5,
+									font: "700 10px 'JetBrains Mono'",
+									color: ink.primary,
+									bgcolor: '#fff',
+									border: `1px solid ${ink.soft}`,
+									borderRadius: '7px',
+									px: 0.875,
+									py: 0.25,
+								}}
+							>
+								<Box
+									component="span"
+									className="ms"
+									aria-hidden
+									sx={{ fontSize: 13 }}
+								>
+									public
+								</Box>
+								<Box component="span" aria-hidden>
+									WEB
+								</Box>
+								<Box component="span" sx={visuallyHiddenSx}>
+									Available to web
+								</Box>
+							</Box>
+						)}
 						{archived && (
 							<Box
 								sx={{

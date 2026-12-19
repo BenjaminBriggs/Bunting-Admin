@@ -38,22 +38,26 @@ model App {
 }
 
 model Flag {
-  id          String    @id @default(cuid())
-  key         String // Normalized snake_case key
-  displayName String    @map("display_name") // Generated from key
-  type        FlagType
-  description String?
-  group       String? // Admin-only grouping label; not part of the published config
-  archived    Boolean   @default(false)
-  archivedAt  DateTime? @map("archived_at")
+  id               String    @id @default(cuid())
+  key              String // Normalized snake_case key
+  displayName      String    @map("display_name") // Generated from key
+  type             FlagType
+  description      String?
+  group            String? // Admin-only grouping label; not part of the published config
+  archived         Boolean   @default(false)
+  archivedAt       DateTime? @map("archived_at")
+  // Available to web: published as `"browser": true` on the artifact flag, which
+  // lets a customer's server send this flag's evaluated value to browsers. Off by
+  // default, so nothing reaches a browser unless the flag is opted in.
+  availableToWeb   Boolean   @default(false) @map("available_to_web")
   // Lifecycle tracking. firstPublishedAt is null until the flag first appears in a
   // published artifact (never-published flags delete directly); lastPublishedAt is
   // stamped on every publish that includes the flag. A flag is only deletable after
   // a release while archived, i.e. lastPublishedAt > archivedAt.
   firstPublishedAt DateTime? @map("first_published_at")
   lastPublishedAt  DateTime? @map("last_published_at")
-  createdAt   DateTime  @default(now()) @map("created_at")
-  updatedAt   DateTime  @updatedAt @map("updated_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
 
   // Default values for each environment (set at creation)
   defaultValues Json @map("default_values") // {development: any, staging: any, production: any}

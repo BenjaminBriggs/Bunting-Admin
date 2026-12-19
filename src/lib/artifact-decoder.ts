@@ -431,6 +431,7 @@ class Decoder {
 				? { description: raw.description }
 				: {}),
 			...(raw.deprecated === true ? { deprecated: true } : {}),
+			...(raw.browser === true ? { browser: true } : {}),
 			development: environments.development as EnvironmentFlagConfig,
 			beta: environments.beta as EnvironmentFlagConfig,
 			production: environments.production as EnvironmentFlagConfig,

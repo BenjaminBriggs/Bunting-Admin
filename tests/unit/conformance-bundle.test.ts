@@ -5,13 +5,14 @@ const dir = join(process.cwd(), 'conformance');
 const read = (f: string) => JSON.parse(readFileSync(join(dir, f), 'utf8'));
 
 describe('conformance bundle', () => {
-	it('has a manifest listing the six sets with matching counts', () => {
+	it('has a manifest listing the seven sets with matching counts', () => {
 		expect(existsSync(join(dir, 'manifest.json'))).toBe(true);
 		const manifest = read('manifest.json');
 		expect(Object.keys(manifest.sets).sort()).toEqual([
 			'bootstrap',
 			'bucketing',
 			'decoding',
+			'empty_fields',
 			'evaluation',
 			'fingerprint',
 			'signature',
@@ -22,6 +23,67 @@ describe('conformance bundle', () => {
 			const file = read(set.file);
 			expect(file.version).toBe(manifest.version);
 			expect(file.cases).toHaveLength(set.count);
+		}
+	});
+
+	it('lists the server sets with matching counts', () => {
+		const manifest = read('manifest.json');
+		expect(Object.keys(manifest.server_sets).sort()).toEqual([
+			'absent_fields',
+			'browser_document',
+		]);
+		const sets: Record<string, { file: string; count: number }> =
+			manifest.server_sets;
+		for (const set of Object.values(sets)) {
+			const file = read(set.file);
+			expect(file.version).toBe(manifest.version);
+			expect(file.cases).toHaveLength(set.count);
+		}
+	});
+
+	it.each([
+		['absent_fields', 'absent'],
+		['empty_fields', 'empty'],
+	])('%s pairs every control case with a default for the %s field', (set) => {
+		const cases = read(`${set}.json`).cases as Array<{
+			context: Record<string, unknown>;
+			flag_key: string;
+			expected_source: string;
+		}>;
+		const byFlag = new Map<string, string[]>();
+		for (const c of cases) {
+			byFlag.set(c.flag_key, [
+				...(byFlag.get(c.flag_key) ?? []),
+				c.expected_source,
+			]);
+		}
+		for (const sources of byFlag.values()) {
+			expect(sources).toEqual([
+				'conditional variant (order 1)',
+				'production default',
+			]);
+		}
+	});
+
+	it('browser documents carry only browser flags and read back whole', () => {
+		const { readBrowserDocument } = require('@/lib/browser-document');
+		const set = read('browser_document.json');
+		expect(existsSync(join(dir, set.schema))).toBe(true);
+		const browserKeys = Object.entries(
+			set.artifact.flags as Record<string, { browser?: boolean }>,
+		)
+			.filter(([, flag]) => flag.browser === true)
+			.map(([key]) => key)
+			.sort();
+		for (const c of set.cases) {
+			expect(Object.keys(c.expected.flags)).toEqual(browserKeys);
+			expect('debug' in c.expected).toBe(c.debug);
+			const reading = readBrowserDocument(c.expected);
+			expect(Object.keys(reading.readable)).toEqual(browserKeys);
+		}
+		expect(set.consumer_cases.length).toBeGreaterThan(0);
+		for (const c of set.consumer_cases) {
+			expect(readBrowserDocument(c.document)).toEqual(c.expected);
 		}
 	});
 

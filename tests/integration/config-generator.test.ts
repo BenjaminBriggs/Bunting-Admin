@@ -139,6 +139,37 @@ describe('generateConfigFromDb (integration)', () => {
 		expect(config.flags.archived_flag.deprecated).toBe(true);
 	});
 
+	test('marks only flags available to web with browser: true', async () => {
+		const app = await seedApp(`gen-${Date.now()}-web`);
+
+		// Created without the setting: the column defaults to off.
+		await prisma.flag.create({
+			data: {
+				appId: app.id,
+				key: 'app_only',
+				displayName: 'App only',
+				type: 'BOOL',
+				defaultValues: { development: true, beta: false, production: false },
+			},
+		});
+		await prisma.flag.create({
+			data: {
+				appId: app.id,
+				key: 'web_flag',
+				displayName: 'Web flag',
+				type: 'BOOL',
+				availableToWeb: true,
+				defaultValues: { development: true, beta: false, production: false },
+			},
+		});
+
+		const config = await generateConfigFromDb(app.id);
+
+		expect(config.flags.web_flag.browser).toBe(true);
+		// Off means absent, not `false`, so artifacts without web flags are unchanged.
+		expect('browser' in config.flags.app_only).toBe(false);
+	});
+
 	test('expands platform group tokens to concrete values, never shipping the token itself', async () => {
 		const app = await seedApp(`gen-${Date.now()}-3`);
 

@@ -1,0 +1,2559 @@
+{
+	"version": "2026-12-19.1",
+	"note": "Server set. Decode artifact, then build the document for each case: only flags with \"browser\": true, in key order, with test and group when a test decided the value, and debug only when debug is true. Compare as JSON values. Every expected document is valid under the schema. consumer_cases pin what a browser client accepts and can read.",
+	"schema": "browser-document.schema.json",
+	"artifact": {
+		"schema_version": 1,
+		"config_version": "2026-12-19.1",
+		"published_at": "2026-07-02T00:00:00.000Z",
+		"app_identifier": "conformance-app",
+		"flags": {
+			"cond/app_version_equals": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "app_version",
+									"operator": "equals",
+									"values": [
+										"2.5.0"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"cond/app_version_not_equals": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "app_version",
+									"operator": "does_not_equals",
+									"values": [
+										"9.9.9"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"cond/app_version_between": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "app_version",
+									"operator": "between",
+									"values": [
+										"2.0.0",
+										"3.0.0"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"cond/os_version_greater_than": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "os_version",
+									"operator": "greater_than",
+									"values": [
+										"17.0"
+									]
+								}
+							]
+						}
+					]
+				},
+				"browser": true
+			},
+			"cond/os_version_greater_than_or_equal": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "os_version",
+									"operator": "greater_than_or_equal",
+									"values": [
+										"18.0"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"cond/build_number_less_than": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "build_number",
+									"operator": "less_than",
+									"values": [
+										"150"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"cond/build_number_less_than_or_equal": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "build_number",
+									"operator": "less_than_or_equal",
+									"values": [
+										"100"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"cond/language_in": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "language",
+									"operator": "in",
+									"values": [
+										"en",
+										"fr"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"cond/language_not_in": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "language",
+									"operator": "not_in",
+									"values": [
+										"de"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"cond/platform_in": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "platform",
+									"operator": "in",
+									"values": [
+										"ios",
+										"android"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"cond/platform_not_in": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "platform",
+									"operator": "not_in",
+									"values": [
+										"android"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"cond/platform_web_only": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "platform",
+									"operator": "in",
+									"values": [
+										"web"
+									]
+								}
+							]
+						}
+					]
+				},
+				"browser": true
+			},
+			"cond/device_class_in": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "device_class",
+									"operator": "in",
+									"values": [
+										"phone",
+										"tablet"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"cond/device_class_not_in": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "device_class",
+									"operator": "not_in",
+									"values": [
+										"desktop"
+									]
+								}
+							]
+						}
+					]
+				},
+				"browser": true
+			},
+			"cond/device_model_in": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "device_model",
+									"operator": "in",
+									"values": [
+										"iPhone16,2"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"cond/region_in": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "region",
+									"operator": "in",
+									"values": [
+										"US",
+										"CA"
+									]
+								}
+							]
+						}
+					]
+				},
+				"browser": true
+			},
+			"cond/region_not_in": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "region",
+									"operator": "not_in",
+									"values": [
+										"CN"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"cond/manufacturer_custom": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "custom_attribute",
+									"operator": "custom",
+									"values": [
+										"manufacturer",
+										"apple"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"cond/non_reserved_custom": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true,
+							"conditions": [
+								{
+									"type": "custom_attribute",
+									"operator": "custom",
+									"values": [
+										"loyalty_tier",
+										"gold"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"targeting/ordering": {
+				"type": "string",
+				"development": {
+					"default": "none"
+				},
+				"beta": {
+					"default": "none"
+				},
+				"production": {
+					"default": "none",
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 2,
+							"value": "region-match",
+							"conditions": [
+								{
+									"type": "region",
+									"operator": "in",
+									"values": [
+										"US"
+									]
+								}
+							]
+						},
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": "platform-match",
+							"conditions": [
+								{
+									"type": "platform",
+									"operator": "in",
+									"values": [
+										"android"
+									]
+								}
+							]
+						}
+					]
+				}
+			},
+			"targeting/env_specific": {
+				"type": "string",
+				"development": {
+					"default": "default-value",
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": "matched-value",
+							"conditions": [
+								{
+									"type": "region",
+									"operator": "in",
+									"values": [
+										"US"
+									]
+								}
+							]
+						}
+					]
+				},
+				"beta": {
+					"default": "default-value",
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": "matched-value",
+							"conditions": [
+								{
+									"type": "region",
+									"operator": "in",
+									"values": [
+										"US"
+									]
+								}
+							]
+						}
+					]
+				},
+				"production": {
+					"default": "default-value",
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": "matched-value",
+							"conditions": [
+								{
+									"type": "region",
+									"operator": "in",
+									"values": [
+										"US"
+									]
+								}
+							]
+						}
+					]
+				},
+				"browser": true
+			},
+			"cond/vacuous_match": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "conditional",
+							"order": 1,
+							"value": true
+						}
+					]
+				}
+			},
+			"test/checkout_experiment": {
+				"type": "string",
+				"development": {
+					"default": "no-test-default"
+				},
+				"beta": {
+					"default": "no-test-default"
+				},
+				"production": {
+					"default": "no-test-default",
+					"variants": [
+						{
+							"type": "test",
+							"order": 1,
+							"test": "checkout_experiment",
+							"values": {
+								"control": "control-value",
+								"treatment": "treatment-value"
+							}
+						}
+					]
+				},
+				"browser": true
+			},
+			"rollout/enrolled": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "rollout",
+							"order": 1,
+							"rollout": "always_on_rollout",
+							"value": true
+						}
+					]
+				},
+				"browser": true
+			},
+			"rollout/excluded": {
+				"type": "bool",
+				"development": {
+					"default": false
+				},
+				"beta": {
+					"default": false
+				},
+				"production": {
+					"default": false,
+					"variants": [
+						{
+							"type": "rollout",
+							"order": 1,
+							"rollout": "always_off_rollout",
+							"value": true
+						}
+					]
+				},
+				"browser": true
+			},
+			"types/whole_double": {
+				"type": "double",
+				"development": {
+					"default": 2
+				},
+				"beta": {
+					"default": 2
+				},
+				"production": {
+					"default": 2,
+					"variants": []
+				},
+				"browser": true
+			},
+			"types/whole_int": {
+				"type": "int",
+				"development": {
+					"default": 42
+				},
+				"beta": {
+					"default": 42
+				},
+				"production": {
+					"default": 42,
+					"variants": []
+				},
+				"browser": true
+			},
+			"types/fractional_date": {
+				"type": "date",
+				"development": {
+					"default": "2026-07-02T00:00:00.123Z"
+				},
+				"beta": {
+					"default": "2026-07-02T00:00:00.123Z"
+				},
+				"production": {
+					"default": "2026-07-02T00:00:00.123Z",
+					"variants": []
+				},
+				"browser": true
+			},
+			"types/whole_second_date": {
+				"type": "date",
+				"development": {
+					"default": "2026-07-02T00:00:00Z"
+				},
+				"beta": {
+					"default": "2026-07-02T00:00:00Z"
+				},
+				"production": {
+					"default": "2026-07-02T00:00:00Z",
+					"variants": []
+				}
+			},
+			"types/json_flag": {
+				"type": "json",
+				"development": {
+					"default": "{\"sections\":[\"home\",\"profile\"]}"
+				},
+				"beta": {
+					"default": "{\"sections\":[\"home\",\"profile\"]}"
+				},
+				"production": {
+					"default": "{\"sections\":[\"home\",\"profile\"]}",
+					"variants": []
+				},
+				"browser": true
+			},
+			"types/bracket_string": {
+				"type": "string",
+				"development": {
+					"default": "[Beta] Hi"
+				},
+				"beta": {
+					"default": "[Beta] Hi"
+				},
+				"production": {
+					"default": "[Beta] Hi",
+					"variants": []
+				},
+				"browser": true
+			},
+			"types/brace_string": {
+				"type": "string",
+				"development": {
+					"default": "{not json}"
+				},
+				"beta": {
+					"default": "{not json}"
+				},
+				"production": {
+					"default": "{not json}",
+					"variants": []
+				}
+			},
+			"types/iso_looking_string": {
+				"type": "string",
+				"development": {
+					"default": "2026-01-01T00:00:00Z"
+				},
+				"beta": {
+					"default": "2026-01-01T00:00:00Z"
+				},
+				"production": {
+					"default": "2026-01-01T00:00:00Z",
+					"variants": []
+				}
+			},
+			"types/numeric_string": {
+				"type": "string",
+				"development": {
+					"default": "42"
+				},
+				"beta": {
+					"default": "42"
+				},
+				"production": {
+					"default": "42",
+					"variants": []
+				}
+			},
+			"types/json_scalar": {
+				"type": "json",
+				"development": {
+					"default": "42"
+				},
+				"beta": {
+					"default": "42"
+				},
+				"production": {
+					"default": "42",
+					"variants": []
+				}
+			},
+			"test/remainder_experiment": {
+				"type": "string",
+				"development": {
+					"default": "not-in-test"
+				},
+				"beta": {
+					"default": "not-in-test"
+				},
+				"production": {
+					"default": "not-in-test",
+					"variants": [
+						{
+							"type": "test",
+							"order": 1,
+							"test": "remainder_experiment",
+							"values": {
+								"alpha": "alpha-value",
+								"beta": "beta-value"
+							}
+						},
+						{
+							"type": "conditional",
+							"order": 2,
+							"value": "next-variant",
+							"conditions": [
+								{
+									"type": "region",
+									"operator": "in",
+									"values": [
+										"US"
+									]
+								}
+							]
+						}
+					]
+				},
+				"browser": true
+			},
+			"test/partial_values_experiment": {
+				"type": "string",
+				"development": {
+					"default": "not-in-test"
+				},
+				"beta": {
+					"default": "not-in-test"
+				},
+				"production": {
+					"default": "not-in-test",
+					"variants": [
+						{
+							"type": "test",
+							"order": 1,
+							"test": "partial_values_experiment",
+							"values": {
+								"with_value": "with-value"
+							}
+						}
+					]
+				}
+			}
+		},
+		"tests": {
+			"checkout_experiment": {
+				"name": "checkout_experiment",
+				"type": "test",
+				"salt": "checkout-salt",
+				"conditions": [],
+				"groups": [
+					{
+						"name": "control",
+						"percentage": 50
+					},
+					{
+						"name": "treatment",
+						"percentage": 50
+					}
+				]
+			},
+			"remainder_experiment": {
+				"name": "remainder_experiment",
+				"type": "test",
+				"salt": "remainder-salt",
+				"conditions": [],
+				"groups": [
+					{
+						"name": "alpha",
+						"percentage": 30
+					},
+					{
+						"name": "beta",
+						"percentage": 30
+					}
+				]
+			},
+			"partial_values_experiment": {
+				"name": "partial_values_experiment",
+				"type": "test",
+				"salt": "partial-salt",
+				"conditions": [],
+				"groups": [
+					{
+						"name": "with_value",
+						"percentage": 50
+					},
+					{
+						"name": "without_value",
+						"percentage": 50
+					}
+				]
+			}
+		},
+		"rollouts": {
+			"always_on_rollout": {
+				"name": "always_on_rollout",
+				"type": "rollout",
+				"salt": "rollout-salt",
+				"conditions": [],
+				"percentage": 100
+			},
+			"always_off_rollout": {
+				"name": "always_off_rollout",
+				"type": "rollout",
+				"salt": "rollout-salt",
+				"conditions": [],
+				"percentage": 0
+			}
+		}
+	},
+	"cases": [
+		{
+			"name": "web visitor",
+			"context": {
+				"platform": "web",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"region": "US",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"environment": "production",
+			"debug": false,
+			"expected": {
+				"format": 1,
+				"app_identifier": "conformance-app",
+				"environment": "production",
+				"config_version": "2026-12-19.1",
+				"flags": {
+					"cond/device_class_not_in": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/os_version_greater_than": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/platform_web_only": {
+						"type": "bool",
+						"value": true
+					},
+					"cond/region_in": {
+						"type": "bool",
+						"value": true
+					},
+					"rollout/enrolled": {
+						"type": "bool",
+						"value": true
+					},
+					"rollout/excluded": {
+						"type": "bool",
+						"value": false
+					},
+					"targeting/env_specific": {
+						"type": "string",
+						"value": "matched-value"
+					},
+					"test/checkout_experiment": {
+						"type": "string",
+						"value": "control-value",
+						"test": "checkout_experiment",
+						"group": "control"
+					},
+					"test/remainder_experiment": {
+						"type": "string",
+						"value": "alpha-value",
+						"test": "remainder_experiment",
+						"group": "alpha"
+					},
+					"types/bracket_string": {
+						"type": "string",
+						"value": "[Beta] Hi"
+					},
+					"types/fractional_date": {
+						"type": "date",
+						"value": "2026-07-02T00:00:00.123Z"
+					},
+					"types/json_flag": {
+						"type": "json",
+						"value": "{\"sections\":[\"home\",\"profile\"]}"
+					},
+					"types/whole_double": {
+						"type": "double",
+						"value": 2
+					},
+					"types/whole_int": {
+						"type": "int",
+						"value": 42
+					}
+				}
+			}
+		},
+		{
+			"name": "web visitor with no region",
+			"context": {
+				"platform": "web",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"environment": "production",
+			"debug": false,
+			"expected": {
+				"format": 1,
+				"app_identifier": "conformance-app",
+				"environment": "production",
+				"config_version": "2026-12-19.1",
+				"flags": {
+					"cond/device_class_not_in": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/os_version_greater_than": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/platform_web_only": {
+						"type": "bool",
+						"value": true
+					},
+					"cond/region_in": {
+						"type": "bool",
+						"value": false
+					},
+					"rollout/enrolled": {
+						"type": "bool",
+						"value": true
+					},
+					"rollout/excluded": {
+						"type": "bool",
+						"value": false
+					},
+					"targeting/env_specific": {
+						"type": "string",
+						"value": "default-value"
+					},
+					"test/checkout_experiment": {
+						"type": "string",
+						"value": "control-value",
+						"test": "checkout_experiment",
+						"group": "control"
+					},
+					"test/remainder_experiment": {
+						"type": "string",
+						"value": "alpha-value",
+						"test": "remainder_experiment",
+						"group": "alpha"
+					},
+					"types/bracket_string": {
+						"type": "string",
+						"value": "[Beta] Hi"
+					},
+					"types/fractional_date": {
+						"type": "date",
+						"value": "2026-07-02T00:00:00.123Z"
+					},
+					"types/json_flag": {
+						"type": "json",
+						"value": "{\"sections\":[\"home\",\"profile\"]}"
+					},
+					"types/whole_double": {
+						"type": "double",
+						"value": 2
+					},
+					"types/whole_int": {
+						"type": "int",
+						"value": 42
+					}
+				}
+			}
+		},
+		{
+			"name": "web visitor on a desktop",
+			"context": {
+				"platform": "web",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"region": "US",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001",
+				"device_class": "desktop"
+			},
+			"environment": "production",
+			"debug": false,
+			"expected": {
+				"format": 1,
+				"app_identifier": "conformance-app",
+				"environment": "production",
+				"config_version": "2026-12-19.1",
+				"flags": {
+					"cond/device_class_not_in": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/os_version_greater_than": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/platform_web_only": {
+						"type": "bool",
+						"value": true
+					},
+					"cond/region_in": {
+						"type": "bool",
+						"value": true
+					},
+					"rollout/enrolled": {
+						"type": "bool",
+						"value": true
+					},
+					"rollout/excluded": {
+						"type": "bool",
+						"value": false
+					},
+					"targeting/env_specific": {
+						"type": "string",
+						"value": "matched-value"
+					},
+					"test/checkout_experiment": {
+						"type": "string",
+						"value": "control-value",
+						"test": "checkout_experiment",
+						"group": "control"
+					},
+					"test/remainder_experiment": {
+						"type": "string",
+						"value": "alpha-value",
+						"test": "remainder_experiment",
+						"group": "alpha"
+					},
+					"types/bracket_string": {
+						"type": "string",
+						"value": "[Beta] Hi"
+					},
+					"types/fractional_date": {
+						"type": "date",
+						"value": "2026-07-02T00:00:00.123Z"
+					},
+					"types/json_flag": {
+						"type": "json",
+						"value": "{\"sections\":[\"home\",\"profile\"]}"
+					},
+					"types/whole_double": {
+						"type": "double",
+						"value": 2
+					},
+					"types/whole_int": {
+						"type": "int",
+						"value": 42
+					}
+				}
+			}
+		},
+		{
+			"name": "checkout_experiment control",
+			"context": {
+				"platform": "web",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"region": "US",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"environment": "production",
+			"debug": false,
+			"expected": {
+				"format": 1,
+				"app_identifier": "conformance-app",
+				"environment": "production",
+				"config_version": "2026-12-19.1",
+				"flags": {
+					"cond/device_class_not_in": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/os_version_greater_than": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/platform_web_only": {
+						"type": "bool",
+						"value": true
+					},
+					"cond/region_in": {
+						"type": "bool",
+						"value": true
+					},
+					"rollout/enrolled": {
+						"type": "bool",
+						"value": true
+					},
+					"rollout/excluded": {
+						"type": "bool",
+						"value": false
+					},
+					"targeting/env_specific": {
+						"type": "string",
+						"value": "matched-value"
+					},
+					"test/checkout_experiment": {
+						"type": "string",
+						"value": "control-value",
+						"test": "checkout_experiment",
+						"group": "control"
+					},
+					"test/remainder_experiment": {
+						"type": "string",
+						"value": "alpha-value",
+						"test": "remainder_experiment",
+						"group": "alpha"
+					},
+					"types/bracket_string": {
+						"type": "string",
+						"value": "[Beta] Hi"
+					},
+					"types/fractional_date": {
+						"type": "date",
+						"value": "2026-07-02T00:00:00.123Z"
+					},
+					"types/json_flag": {
+						"type": "json",
+						"value": "{\"sections\":[\"home\",\"profile\"]}"
+					},
+					"types/whole_double": {
+						"type": "double",
+						"value": 2
+					},
+					"types/whole_int": {
+						"type": "int",
+						"value": 42
+					}
+				}
+			}
+		},
+		{
+			"name": "checkout_experiment treatment",
+			"context": {
+				"platform": "web",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"region": "US",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000002"
+			},
+			"environment": "production",
+			"debug": false,
+			"expected": {
+				"format": 1,
+				"app_identifier": "conformance-app",
+				"environment": "production",
+				"config_version": "2026-12-19.1",
+				"flags": {
+					"cond/device_class_not_in": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/os_version_greater_than": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/platform_web_only": {
+						"type": "bool",
+						"value": true
+					},
+					"cond/region_in": {
+						"type": "bool",
+						"value": true
+					},
+					"rollout/enrolled": {
+						"type": "bool",
+						"value": true
+					},
+					"rollout/excluded": {
+						"type": "bool",
+						"value": false
+					},
+					"targeting/env_specific": {
+						"type": "string",
+						"value": "matched-value"
+					},
+					"test/checkout_experiment": {
+						"type": "string",
+						"value": "treatment-value",
+						"test": "checkout_experiment",
+						"group": "treatment"
+					},
+					"test/remainder_experiment": {
+						"type": "string",
+						"value": "alpha-value",
+						"test": "remainder_experiment",
+						"group": "alpha"
+					},
+					"types/bracket_string": {
+						"type": "string",
+						"value": "[Beta] Hi"
+					},
+					"types/fractional_date": {
+						"type": "date",
+						"value": "2026-07-02T00:00:00.123Z"
+					},
+					"types/json_flag": {
+						"type": "json",
+						"value": "{\"sections\":[\"home\",\"profile\"]}"
+					},
+					"types/whole_double": {
+						"type": "double",
+						"value": 2
+					},
+					"types/whole_int": {
+						"type": "int",
+						"value": 42
+					}
+				}
+			}
+		},
+		{
+			"name": "remainder_experiment remainder",
+			"context": {
+				"platform": "web",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"region": "US",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000006"
+			},
+			"environment": "production",
+			"debug": false,
+			"expected": {
+				"format": 1,
+				"app_identifier": "conformance-app",
+				"environment": "production",
+				"config_version": "2026-12-19.1",
+				"flags": {
+					"cond/device_class_not_in": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/os_version_greater_than": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/platform_web_only": {
+						"type": "bool",
+						"value": true
+					},
+					"cond/region_in": {
+						"type": "bool",
+						"value": true
+					},
+					"rollout/enrolled": {
+						"type": "bool",
+						"value": true
+					},
+					"rollout/excluded": {
+						"type": "bool",
+						"value": false
+					},
+					"targeting/env_specific": {
+						"type": "string",
+						"value": "matched-value"
+					},
+					"test/checkout_experiment": {
+						"type": "string",
+						"value": "treatment-value",
+						"test": "checkout_experiment",
+						"group": "treatment"
+					},
+					"test/remainder_experiment": {
+						"type": "string",
+						"value": "next-variant"
+					},
+					"types/bracket_string": {
+						"type": "string",
+						"value": "[Beta] Hi"
+					},
+					"types/fractional_date": {
+						"type": "date",
+						"value": "2026-07-02T00:00:00.123Z"
+					},
+					"types/json_flag": {
+						"type": "json",
+						"value": "{\"sections\":[\"home\",\"profile\"]}"
+					},
+					"types/whole_double": {
+						"type": "double",
+						"value": 2
+					},
+					"types/whole_int": {
+						"type": "int",
+						"value": 42
+					}
+				}
+			}
+		},
+		{
+			"name": "full device context",
+			"context": {
+				"platform": "ios",
+				"device_class": "tablet",
+				"os_version": "18.0",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"device_model": "iPhone16,2",
+				"region": "US",
+				"language": "en",
+				"reserved_attributes": {
+					"manufacturer": "apple"
+				},
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"environment": "production",
+			"debug": false,
+			"expected": {
+				"format": 1,
+				"app_identifier": "conformance-app",
+				"environment": "production",
+				"config_version": "2026-12-19.1",
+				"flags": {
+					"cond/device_class_not_in": {
+						"type": "bool",
+						"value": true
+					},
+					"cond/os_version_greater_than": {
+						"type": "bool",
+						"value": true
+					},
+					"cond/platform_web_only": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/region_in": {
+						"type": "bool",
+						"value": true
+					},
+					"rollout/enrolled": {
+						"type": "bool",
+						"value": true
+					},
+					"rollout/excluded": {
+						"type": "bool",
+						"value": false
+					},
+					"targeting/env_specific": {
+						"type": "string",
+						"value": "matched-value"
+					},
+					"test/checkout_experiment": {
+						"type": "string",
+						"value": "control-value",
+						"test": "checkout_experiment",
+						"group": "control"
+					},
+					"test/remainder_experiment": {
+						"type": "string",
+						"value": "alpha-value",
+						"test": "remainder_experiment",
+						"group": "alpha"
+					},
+					"types/bracket_string": {
+						"type": "string",
+						"value": "[Beta] Hi"
+					},
+					"types/fractional_date": {
+						"type": "date",
+						"value": "2026-07-02T00:00:00.123Z"
+					},
+					"types/json_flag": {
+						"type": "json",
+						"value": "{\"sections\":[\"home\",\"profile\"]}"
+					},
+					"types/whole_double": {
+						"type": "double",
+						"value": 2
+					},
+					"types/whole_int": {
+						"type": "int",
+						"value": 42
+					}
+				}
+			}
+		},
+		{
+			"name": "development environment",
+			"context": {
+				"platform": "web",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"region": "US",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"environment": "development",
+			"debug": false,
+			"expected": {
+				"format": 1,
+				"app_identifier": "conformance-app",
+				"environment": "development",
+				"config_version": "2026-12-19.1",
+				"flags": {
+					"cond/device_class_not_in": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/os_version_greater_than": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/platform_web_only": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/region_in": {
+						"type": "bool",
+						"value": false
+					},
+					"rollout/enrolled": {
+						"type": "bool",
+						"value": false
+					},
+					"rollout/excluded": {
+						"type": "bool",
+						"value": false
+					},
+					"targeting/env_specific": {
+						"type": "string",
+						"value": "matched-value"
+					},
+					"test/checkout_experiment": {
+						"type": "string",
+						"value": "no-test-default"
+					},
+					"test/remainder_experiment": {
+						"type": "string",
+						"value": "not-in-test"
+					},
+					"types/bracket_string": {
+						"type": "string",
+						"value": "[Beta] Hi"
+					},
+					"types/fractional_date": {
+						"type": "date",
+						"value": "2026-07-02T00:00:00.123Z"
+					},
+					"types/json_flag": {
+						"type": "json",
+						"value": "{\"sections\":[\"home\",\"profile\"]}"
+					},
+					"types/whole_double": {
+						"type": "double",
+						"value": 2
+					},
+					"types/whole_int": {
+						"type": "int",
+						"value": 42
+					}
+				}
+			}
+		},
+		{
+			"name": "beta environment with debug",
+			"context": {
+				"platform": "web",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"region": "US",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000001"
+			},
+			"environment": "beta",
+			"debug": true,
+			"expected": {
+				"format": 1,
+				"app_identifier": "conformance-app",
+				"environment": "beta",
+				"config_version": "2026-12-19.1",
+				"flags": {
+					"cond/device_class_not_in": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/os_version_greater_than": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/platform_web_only": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/region_in": {
+						"type": "bool",
+						"value": false
+					},
+					"rollout/enrolled": {
+						"type": "bool",
+						"value": false
+					},
+					"rollout/excluded": {
+						"type": "bool",
+						"value": false
+					},
+					"targeting/env_specific": {
+						"type": "string",
+						"value": "matched-value"
+					},
+					"test/checkout_experiment": {
+						"type": "string",
+						"value": "no-test-default"
+					},
+					"test/remainder_experiment": {
+						"type": "string",
+						"value": "not-in-test"
+					},
+					"types/bracket_string": {
+						"type": "string",
+						"value": "[Beta] Hi"
+					},
+					"types/fractional_date": {
+						"type": "date",
+						"value": "2026-07-02T00:00:00.123Z"
+					},
+					"types/json_flag": {
+						"type": "json",
+						"value": "{\"sections\":[\"home\",\"profile\"]}"
+					},
+					"types/whole_double": {
+						"type": "double",
+						"value": 2
+					},
+					"types/whole_int": {
+						"type": "int",
+						"value": 42
+					}
+				},
+				"debug": {
+					"reasons": {
+						"cond/device_class_not_in": "beta default",
+						"cond/os_version_greater_than": "beta default",
+						"cond/platform_web_only": "beta default",
+						"cond/region_in": "beta default",
+						"rollout/enrolled": "beta default",
+						"rollout/excluded": "beta default",
+						"targeting/env_specific": "conditional variant (order 1)",
+						"test/checkout_experiment": "beta default",
+						"test/remainder_experiment": "beta default",
+						"types/bracket_string": "beta default",
+						"types/fractional_date": "beta default",
+						"types/json_flag": "beta default",
+						"types/whole_double": "beta default",
+						"types/whole_int": "beta default"
+					},
+					"fingerprint": "2026-12-19.1.1662"
+				}
+			}
+		},
+		{
+			"name": "checkout_experiment treatment with debug",
+			"context": {
+				"platform": "web",
+				"app_version": "2.5.0",
+				"build_number": "100",
+				"region": "US",
+				"language": "en",
+				"local_id": "AAAAAAAA-0000-4000-8000-000000000002"
+			},
+			"environment": "production",
+			"debug": true,
+			"expected": {
+				"format": 1,
+				"app_identifier": "conformance-app",
+				"environment": "production",
+				"config_version": "2026-12-19.1",
+				"flags": {
+					"cond/device_class_not_in": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/os_version_greater_than": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/platform_web_only": {
+						"type": "bool",
+						"value": true
+					},
+					"cond/region_in": {
+						"type": "bool",
+						"value": true
+					},
+					"rollout/enrolled": {
+						"type": "bool",
+						"value": true
+					},
+					"rollout/excluded": {
+						"type": "bool",
+						"value": false
+					},
+					"targeting/env_specific": {
+						"type": "string",
+						"value": "matched-value"
+					},
+					"test/checkout_experiment": {
+						"type": "string",
+						"value": "treatment-value",
+						"test": "checkout_experiment",
+						"group": "treatment"
+					},
+					"test/remainder_experiment": {
+						"type": "string",
+						"value": "alpha-value",
+						"test": "remainder_experiment",
+						"group": "alpha"
+					},
+					"types/bracket_string": {
+						"type": "string",
+						"value": "[Beta] Hi"
+					},
+					"types/fractional_date": {
+						"type": "date",
+						"value": "2026-07-02T00:00:00.123Z"
+					},
+					"types/json_flag": {
+						"type": "json",
+						"value": "{\"sections\":[\"home\",\"profile\"]}"
+					},
+					"types/whole_double": {
+						"type": "double",
+						"value": 2
+					},
+					"types/whole_int": {
+						"type": "int",
+						"value": 42
+					}
+				},
+				"debug": {
+					"reasons": {
+						"cond/device_class_not_in": "production default",
+						"cond/os_version_greater_than": "production default",
+						"cond/platform_web_only": "conditional variant (order 1)",
+						"cond/region_in": "conditional variant (order 1)",
+						"rollout/enrolled": "rollout \"always_on_rollout\"",
+						"rollout/excluded": "production default",
+						"targeting/env_specific": "conditional variant (order 1)",
+						"test/checkout_experiment": "test \"checkout_experiment\" group \"treatment\"",
+						"test/remainder_experiment": "test \"remainder_experiment\" group \"alpha\"",
+						"types/bracket_string": "production default",
+						"types/fractional_date": "production default",
+						"types/json_flag": "production default",
+						"types/whole_double": "production default",
+						"types/whole_int": "production default"
+					},
+					"fingerprint": "2026-12-19.1.1BE307ED0857"
+				}
+			}
+		}
+	],
+	"consumer_cases": [
+		{
+			"name": "a produced document",
+			"document": {
+				"format": 1,
+				"app_identifier": "conformance-app",
+				"environment": "production",
+				"config_version": "2026-12-19.1",
+				"flags": {
+					"cond/device_class_not_in": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/os_version_greater_than": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/platform_web_only": {
+						"type": "bool",
+						"value": true
+					},
+					"cond/region_in": {
+						"type": "bool",
+						"value": true
+					},
+					"rollout/enrolled": {
+						"type": "bool",
+						"value": true
+					},
+					"rollout/excluded": {
+						"type": "bool",
+						"value": false
+					},
+					"targeting/env_specific": {
+						"type": "string",
+						"value": "matched-value"
+					},
+					"test/checkout_experiment": {
+						"type": "string",
+						"value": "control-value",
+						"test": "checkout_experiment",
+						"group": "control"
+					},
+					"test/remainder_experiment": {
+						"type": "string",
+						"value": "alpha-value",
+						"test": "remainder_experiment",
+						"group": "alpha"
+					},
+					"types/bracket_string": {
+						"type": "string",
+						"value": "[Beta] Hi"
+					},
+					"types/fractional_date": {
+						"type": "date",
+						"value": "2026-07-02T00:00:00.123Z"
+					},
+					"types/json_flag": {
+						"type": "json",
+						"value": "{\"sections\":[\"home\",\"profile\"]}"
+					},
+					"types/whole_double": {
+						"type": "double",
+						"value": 2
+					},
+					"types/whole_int": {
+						"type": "int",
+						"value": 42
+					}
+				}
+			},
+			"expected": {
+				"accepted": true,
+				"readable": {
+					"cond/device_class_not_in": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/os_version_greater_than": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/platform_web_only": {
+						"type": "bool",
+						"value": true
+					},
+					"cond/region_in": {
+						"type": "bool",
+						"value": true
+					},
+					"rollout/enrolled": {
+						"type": "bool",
+						"value": true
+					},
+					"rollout/excluded": {
+						"type": "bool",
+						"value": false
+					},
+					"targeting/env_specific": {
+						"type": "string",
+						"value": "matched-value"
+					},
+					"test/checkout_experiment": {
+						"type": "string",
+						"value": "control-value"
+					},
+					"test/remainder_experiment": {
+						"type": "string",
+						"value": "alpha-value"
+					},
+					"types/bracket_string": {
+						"type": "string",
+						"value": "[Beta] Hi"
+					},
+					"types/fractional_date": {
+						"type": "date",
+						"value": "2026-07-02T00:00:00.123Z"
+					},
+					"types/json_flag": {
+						"type": "json",
+						"value": "{\"sections\":[\"home\",\"profile\"]}"
+					},
+					"types/whole_double": {
+						"type": "double",
+						"value": 2
+					},
+					"types/whole_int": {
+						"type": "int",
+						"value": 42
+					}
+				}
+			}
+		},
+		{
+			"name": "unknown keys at any level are ignored",
+			"document": {
+				"format": 1,
+				"app_identifier": "conformance-app",
+				"environment": "production",
+				"config_version": "2026-12-19.1",
+				"flags": {
+					"web/flag": {
+						"type": "bool",
+						"value": true,
+						"future_field": 1
+					}
+				},
+				"future_field": {
+					"anything": true
+				}
+			},
+			"expected": {
+				"accepted": true,
+				"readable": {
+					"web/flag": {
+						"type": "bool",
+						"value": true
+					}
+				}
+			}
+		},
+		{
+			"name": "a debug block changes nothing",
+			"document": {
+				"format": 1,
+				"app_identifier": "conformance-app",
+				"environment": "production",
+				"config_version": "2026-12-19.1",
+				"flags": {
+					"cond/device_class_not_in": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/os_version_greater_than": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/platform_web_only": {
+						"type": "bool",
+						"value": true
+					},
+					"cond/region_in": {
+						"type": "bool",
+						"value": true
+					},
+					"rollout/enrolled": {
+						"type": "bool",
+						"value": true
+					},
+					"rollout/excluded": {
+						"type": "bool",
+						"value": false
+					},
+					"targeting/env_specific": {
+						"type": "string",
+						"value": "matched-value"
+					},
+					"test/checkout_experiment": {
+						"type": "string",
+						"value": "control-value",
+						"test": "checkout_experiment",
+						"group": "control"
+					},
+					"test/remainder_experiment": {
+						"type": "string",
+						"value": "alpha-value",
+						"test": "remainder_experiment",
+						"group": "alpha"
+					},
+					"types/bracket_string": {
+						"type": "string",
+						"value": "[Beta] Hi"
+					},
+					"types/fractional_date": {
+						"type": "date",
+						"value": "2026-07-02T00:00:00.123Z"
+					},
+					"types/json_flag": {
+						"type": "json",
+						"value": "{\"sections\":[\"home\",\"profile\"]}"
+					},
+					"types/whole_double": {
+						"type": "double",
+						"value": 2
+					},
+					"types/whole_int": {
+						"type": "int",
+						"value": 42
+					}
+				},
+				"debug": {
+					"reasons": {},
+					"fingerprint": "not-checked"
+				}
+			},
+			"expected": {
+				"accepted": true,
+				"readable": {
+					"cond/device_class_not_in": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/os_version_greater_than": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/platform_web_only": {
+						"type": "bool",
+						"value": true
+					},
+					"cond/region_in": {
+						"type": "bool",
+						"value": true
+					},
+					"rollout/enrolled": {
+						"type": "bool",
+						"value": true
+					},
+					"rollout/excluded": {
+						"type": "bool",
+						"value": false
+					},
+					"targeting/env_specific": {
+						"type": "string",
+						"value": "matched-value"
+					},
+					"test/checkout_experiment": {
+						"type": "string",
+						"value": "control-value"
+					},
+					"test/remainder_experiment": {
+						"type": "string",
+						"value": "alpha-value"
+					},
+					"types/bracket_string": {
+						"type": "string",
+						"value": "[Beta] Hi"
+					},
+					"types/fractional_date": {
+						"type": "date",
+						"value": "2026-07-02T00:00:00.123Z"
+					},
+					"types/json_flag": {
+						"type": "json",
+						"value": "{\"sections\":[\"home\",\"profile\"]}"
+					},
+					"types/whole_double": {
+						"type": "double",
+						"value": 2
+					},
+					"types/whole_int": {
+						"type": "int",
+						"value": 42
+					}
+				}
+			}
+		},
+		{
+			"name": "format 2 is rejected",
+			"document": {
+				"format": 2,
+				"app_identifier": "conformance-app",
+				"environment": "production",
+				"config_version": "2026-12-19.1",
+				"flags": {
+					"cond/device_class_not_in": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/os_version_greater_than": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/platform_web_only": {
+						"type": "bool",
+						"value": true
+					},
+					"cond/region_in": {
+						"type": "bool",
+						"value": true
+					},
+					"rollout/enrolled": {
+						"type": "bool",
+						"value": true
+					},
+					"rollout/excluded": {
+						"type": "bool",
+						"value": false
+					},
+					"targeting/env_specific": {
+						"type": "string",
+						"value": "matched-value"
+					},
+					"test/checkout_experiment": {
+						"type": "string",
+						"value": "control-value",
+						"test": "checkout_experiment",
+						"group": "control"
+					},
+					"test/remainder_experiment": {
+						"type": "string",
+						"value": "alpha-value",
+						"test": "remainder_experiment",
+						"group": "alpha"
+					},
+					"types/bracket_string": {
+						"type": "string",
+						"value": "[Beta] Hi"
+					},
+					"types/fractional_date": {
+						"type": "date",
+						"value": "2026-07-02T00:00:00.123Z"
+					},
+					"types/json_flag": {
+						"type": "json",
+						"value": "{\"sections\":[\"home\",\"profile\"]}"
+					},
+					"types/whole_double": {
+						"type": "double",
+						"value": 2
+					},
+					"types/whole_int": {
+						"type": "int",
+						"value": 42
+					}
+				}
+			},
+			"expected": {
+				"accepted": false,
+				"reason": "unsupported format"
+			}
+		},
+		{
+			"name": "format \"1\" as a string is rejected",
+			"document": {
+				"format": "1",
+				"app_identifier": "conformance-app",
+				"environment": "production",
+				"config_version": "2026-12-19.1",
+				"flags": {
+					"cond/device_class_not_in": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/os_version_greater_than": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/platform_web_only": {
+						"type": "bool",
+						"value": true
+					},
+					"cond/region_in": {
+						"type": "bool",
+						"value": true
+					},
+					"rollout/enrolled": {
+						"type": "bool",
+						"value": true
+					},
+					"rollout/excluded": {
+						"type": "bool",
+						"value": false
+					},
+					"targeting/env_specific": {
+						"type": "string",
+						"value": "matched-value"
+					},
+					"test/checkout_experiment": {
+						"type": "string",
+						"value": "control-value",
+						"test": "checkout_experiment",
+						"group": "control"
+					},
+					"test/remainder_experiment": {
+						"type": "string",
+						"value": "alpha-value",
+						"test": "remainder_experiment",
+						"group": "alpha"
+					},
+					"types/bracket_string": {
+						"type": "string",
+						"value": "[Beta] Hi"
+					},
+					"types/fractional_date": {
+						"type": "date",
+						"value": "2026-07-02T00:00:00.123Z"
+					},
+					"types/json_flag": {
+						"type": "json",
+						"value": "{\"sections\":[\"home\",\"profile\"]}"
+					},
+					"types/whole_double": {
+						"type": "double",
+						"value": 2
+					},
+					"types/whole_int": {
+						"type": "int",
+						"value": 42
+					}
+				}
+			},
+			"expected": {
+				"accepted": false,
+				"reason": "unsupported format"
+			}
+		},
+		{
+			"name": "a missing format is rejected",
+			"document": {
+				"flags": {
+					"cond/device_class_not_in": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/os_version_greater_than": {
+						"type": "bool",
+						"value": false
+					},
+					"cond/platform_web_only": {
+						"type": "bool",
+						"value": true
+					},
+					"cond/region_in": {
+						"type": "bool",
+						"value": true
+					},
+					"rollout/enrolled": {
+						"type": "bool",
+						"value": true
+					},
+					"rollout/excluded": {
+						"type": "bool",
+						"value": false
+					},
+					"targeting/env_specific": {
+						"type": "string",
+						"value": "matched-value"
+					},
+					"test/checkout_experiment": {
+						"type": "string",
+						"value": "control-value",
+						"test": "checkout_experiment",
+						"group": "control"
+					},
+					"test/remainder_experiment": {
+						"type": "string",
+						"value": "alpha-value",
+						"test": "remainder_experiment",
+						"group": "alpha"
+					},
+					"types/bracket_string": {
+						"type": "string",
+						"value": "[Beta] Hi"
+					},
+					"types/fractional_date": {
+						"type": "date",
+						"value": "2026-07-02T00:00:00.123Z"
+					},
+					"types/json_flag": {
+						"type": "json",
+						"value": "{\"sections\":[\"home\",\"profile\"]}"
+					},
+					"types/whole_double": {
+						"type": "double",
+						"value": 2
+					},
+					"types/whole_int": {
+						"type": "int",
+						"value": 42
+					}
+				}
+			},
+			"expected": {
+				"accepted": false,
+				"reason": "unsupported format"
+			}
+		},
+		{
+			"name": "flags as an array is rejected",
+			"document": {
+				"format": 1,
+				"app_identifier": "conformance-app",
+				"environment": "production",
+				"config_version": "2026-12-19.1",
+				"flags": []
+			},
+			"expected": {
+				"accepted": false,
+				"reason": "flags must be an object"
+			}
+		},
+		{
+			"name": "an array is rejected",
+			"document": [
+				{
+					"format": 1,
+					"app_identifier": "conformance-app",
+					"environment": "production",
+					"config_version": "2026-12-19.1",
+					"flags": {
+						"cond/device_class_not_in": {
+							"type": "bool",
+							"value": false
+						},
+						"cond/os_version_greater_than": {
+							"type": "bool",
+							"value": false
+						},
+						"cond/platform_web_only": {
+							"type": "bool",
+							"value": true
+						},
+						"cond/region_in": {
+							"type": "bool",
+							"value": true
+						},
+						"rollout/enrolled": {
+							"type": "bool",
+							"value": true
+						},
+						"rollout/excluded": {
+							"type": "bool",
+							"value": false
+						},
+						"targeting/env_specific": {
+							"type": "string",
+							"value": "matched-value"
+						},
+						"test/checkout_experiment": {
+							"type": "string",
+							"value": "control-value",
+							"test": "checkout_experiment",
+							"group": "control"
+						},
+						"test/remainder_experiment": {
+							"type": "string",
+							"value": "alpha-value",
+							"test": "remainder_experiment",
+							"group": "alpha"
+						},
+						"types/bracket_string": {
+							"type": "string",
+							"value": "[Beta] Hi"
+						},
+						"types/fractional_date": {
+							"type": "date",
+							"value": "2026-07-02T00:00:00.123Z"
+						},
+						"types/json_flag": {
+							"type": "json",
+							"value": "{\"sections\":[\"home\",\"profile\"]}"
+						},
+						"types/whole_double": {
+							"type": "double",
+							"value": 2
+						},
+						"types/whole_int": {
+							"type": "int",
+							"value": 42
+						}
+					}
+				}
+			],
+			"expected": {
+				"accepted": false,
+				"reason": "not an object"
+			}
+		},
+		{
+			"name": "unreadable flags fall back, the rest still read",
+			"document": {
+				"format": 1,
+				"app_identifier": "conformance-app",
+				"environment": "production",
+				"config_version": "2026-12-19.1",
+				"flags": {
+					"ok/bool": {
+						"type": "bool",
+						"value": false
+					},
+					"ok/int": {
+						"type": "int",
+						"value": 2
+					},
+					"ok/double": {
+						"type": "double",
+						"value": 2.5
+					},
+					"ok/date": {
+						"type": "date",
+						"value": "2026-07-02T00:00:00.123Z"
+					},
+					"ok/json": {
+						"type": "json",
+						"value": "{\"a\":1}"
+					},
+					"ok/string": {
+						"type": "string",
+						"value": ""
+					},
+					"bad/unknown_type": {
+						"type": "color",
+						"value": "#fff"
+					},
+					"bad/bool_as_string": {
+						"type": "bool",
+						"value": "true"
+					},
+					"bad/fractional_int": {
+						"type": "int",
+						"value": 1.5
+					},
+					"bad/double_as_string": {
+						"type": "double",
+						"value": "2.5"
+					},
+					"bad/impossible_date": {
+						"type": "date",
+						"value": "2026-02-30T00:00:00Z"
+					},
+					"bad/offset_date": {
+						"type": "date",
+						"value": "2026-07-02T00:00:00+01:00"
+					},
+					"bad/json_as_object": {
+						"type": "json",
+						"value": {
+							"a": 1
+						}
+					},
+					"bad/no_value": {
+						"type": "string"
+					},
+					"bad/not_an_object": "string"
+				}
+			},
+			"expected": {
+				"accepted": true,
+				"readable": {
+					"ok/bool": {
+						"type": "bool",
+						"value": false
+					},
+					"ok/int": {
+						"type": "int",
+						"value": 2
+					},
+					"ok/double": {
+						"type": "double",
+						"value": 2.5
+					},
+					"ok/date": {
+						"type": "date",
+						"value": "2026-07-02T00:00:00.123Z"
+					},
+					"ok/json": {
+						"type": "json",
+						"value": "{\"a\":1}"
+					},
+					"ok/string": {
+						"type": "string",
+						"value": ""
+					}
+				}
+			}
+		}
+	]
+}

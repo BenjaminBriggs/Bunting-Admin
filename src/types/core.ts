@@ -23,6 +23,9 @@ export interface EnvironmentFlag {
 	// Present and true when the flag is archived: it remains in the artifact so
 	// clients still resolve it, but SDK codegen marks the accessor deprecated.
 	deprecated?: boolean;
+	// Present and true when the flag is available to web: a server may send its
+	// evaluated value to browsers. Absent means false. Mobile SDKs ignore it.
+	browser?: boolean;
 }
 
 export interface EnvironmentFlagConfig {

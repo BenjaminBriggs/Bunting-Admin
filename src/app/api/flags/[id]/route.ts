@@ -148,18 +148,27 @@ export async function PUT(
 			},
 		});
 
+		// Archive/unarchive only when the state actually flips: the edit form
+		// echoes the current `archived` value on every save, which is an update.
 		const action =
-			updateData.archived === true
+			parsed.archived === true && !existing.archived
 				? 'archive'
-				: updateData.archived === false
+				: parsed.archived === false && existing.archived
 					? 'unarchive'
 					: 'update';
+		// Available to web decides what a customer's server may send to browsers,
+		// so a change to it is spelled out in the trail with a before/after.
+		const webChanged =
+			parsed.availableToWeb !== undefined &&
+			parsed.availableToWeb !== existing.availableToWeb;
 		const summary =
 			action === 'archive'
 				? `Archived flag ${flag.key}`
 				: action === 'unarchive'
 					? `Unarchived flag ${flag.key}`
-					: `Updated flag ${flag.key}`;
+					: webChanged
+						? `Updated flag ${flag.key}: ${flag.availableToWeb ? 'made available to web' : 'no longer available to web'}`
+						: `Updated flag ${flag.key}`;
 		await logActivity({
 			actor,
 			action,
@@ -167,6 +176,14 @@ export async function PUT(
 			entityId: flag.id,
 			appId: flag.appId,
 			summary,
+			...(webChanged
+				? {
+						changes: {
+							before: { availableToWeb: existing.availableToWeb },
+							after: { availableToWeb: flag.availableToWeb },
+						},
+					}
+				: {}),
 		});
 
 		return NextResponse.json(flag);

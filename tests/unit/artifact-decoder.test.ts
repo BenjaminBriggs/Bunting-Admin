@@ -245,3 +245,24 @@ describe('decodeArtifact tests and rollouts (C1)', () => {
 		expect(result.droppedRollouts).toHaveLength(1);
 	});
 });
+
+describe('browser (available to web)', () => {
+	it('keeps browser: true and drops any other value', () => {
+		const result = decode({
+			flags: {
+				'web/on': { ...flag('bool', false), browser: true },
+				'web/string': { ...flag('bool', false), browser: 'true' },
+				'web/false': { ...flag('bool', false), browser: false },
+				'web/absent': flag('bool', false),
+			},
+			tests: {},
+			rollouts: {},
+		});
+		const flags = result.artifact?.flags ?? {};
+		expect(flags['web/on'].browser).toBe(true);
+		expect('browser' in flags['web/string']).toBe(false);
+		expect('browser' in flags['web/false']).toBe(false);
+		expect('browser' in flags['web/absent']).toBe(false);
+		expect(isLossless(result)).toBe(true);
+	});
+});

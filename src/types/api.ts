@@ -24,6 +24,8 @@ export interface CreateFlagRequest {
 	displayName: string;
 	type: FlagType;
 	description?: string;
+	/** Available to web; omitted means off. */
+	availableToWeb?: boolean;
 	defaultValues: {
 		development: FlagValue;
 		beta: FlagValue;

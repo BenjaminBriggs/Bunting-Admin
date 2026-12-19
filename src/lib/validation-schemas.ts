@@ -95,6 +95,8 @@ export const createFlagSchema = z.object({
 	description: z.string().optional(),
 	// Admin-only grouping label (organizational; not published).
 	group: z.string().nullable().optional(),
+	// Available to web: published as `"browser": true`. Omitted means off.
+	availableToWeb: z.boolean().optional(),
 	defaultValues: envValuesSchema,
 	appId: id,
 });
@@ -229,6 +231,7 @@ export const updateFlagSchema = z.object({
 	group: z.string().nullable().optional(),
 	defaultValues: envValuesSchema.optional(),
 	variants: flagVariantsSchema.optional(),
+	availableToWeb: z.boolean().optional(),
 	archived: z.boolean().optional(),
 });
 

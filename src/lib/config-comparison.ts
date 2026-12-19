@@ -226,7 +226,18 @@ function getObjectDifferences(
 	const allKeys = new Set([...Object.keys(current), ...Object.keys(published)]);
 
 	allKeys.forEach((key) => {
-		if (current[key] !== published[key]) {
+		// A flag's `browser` marker is only ever present as `true` (absent means
+		// off), so describe it as the dashboard setting rather than as a key.
+		if (key === 'browser') {
+			const now = current.browser === true;
+			if (now !== (published.browser === true)) {
+				differences.push(`Available to web: ${now ? 'off → on' : 'on → off'}`);
+			}
+			return;
+		}
+		// Compare by value: environment blocks are objects, and a reference
+		// check would list every one of them as changed.
+		if (JSON.stringify(current[key]) !== JSON.stringify(published[key])) {
 			if (current[key] === undefined) {
 				differences.push(`Removed: ${key}`);
 			} else if (published[key] === undefined) {
